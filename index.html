@@ -32,7 +32,7 @@
   </div>
 
   <div class="card">
-    <h2>考试（10题 · 保留最高分）</h2>
+    <h2>考试（10题）</h2>
     <div id="questions"></div>
     <button id="submitBtn" onclick="submitExam()">提交考试</button>
     <p id="result"></p >
@@ -82,39 +82,22 @@ async function submitExam() {
   });
 
   try {
-    // 1. 查该姓名所有旧记录
-    const queryUrl = `${SUPABASE_URL}/rest/v1/exam_records?name=eq.${encodeURIComponent(name)}&select=id,score`;
-    const checkRes = await fetch(queryUrl, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_records`, {
+      method: "POST",
       headers: {
         "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      }
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ name: name, score: score })
     });
-    const records = await checkRes.json();
 
-    let finalScore = score;
-    if (Array.isArray(records) && records.length > 0) {
-      const maxScore = Math.max(...records.map(r => r.score));
-      finalScore = Math.max(maxScore, score);
-
-      // 2. 先删掉该姓名所有旧记录
-      const ids = records.map(r => r.id).join(",");
-      await fetch(`${SUPABASE_URL}/rest/v1/exam_records?id=in.(${ids})`, {
-        method: "DELETE",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY
-        }
-      });
-    }
-
-    // 3. 只插入最高分这条
-    await insertRecord(name, finalScore);
-
-    if (finalScore === score) {
-      document.getElementById("result").innerText = `得分：${score} 分（刷新最高分，已保存）`;
+    if (res.ok) {
+      document.getElementById("result").innerText = `得分：${score} 分（已保存到后台）`;
     } else {
-      document.getElementById("result").innerText = `得分：${score} 分（未超过原最高分 ${finalScore}，已保留最高分）`;
+      const text = await res.text();
+      document.getElementById("result").innerText = `得分：${score} 分，但保存失败：${text}`;
     }
   } catch (err) {
     console.error(err);
@@ -122,23 +105,6 @@ async function submitExam() {
   } finally {
     submitting = false;
     document.getElementById("submitBtn").disabled = false;
-  }
-}
-
-async function insertRecord(name, score) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_records`, {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Prefer": "return=minimal"
-    },
-    body: JSON.stringify({ name: name, score: score })
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text);
   }
 }
 </script>
