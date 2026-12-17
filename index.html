@@ -10,6 +10,7 @@
   h1 { font-size:20px; }
   input, button { width:100%; padding:10px; font-size:16px; margin-top:8px; box-sizing:border-box; }
   button { background:#2563eb; color:#fff; border:none; border-radius:6px; }
+  button:disabled { background:#93c5fd; }
   .q { margin-bottom:14px; }
   .q p { font-weight:bold; }
   label { display:block; margin:4px 0; }
@@ -26,13 +27,13 @@
   <div class="card">
     <h2>安全视频学习</h2>
     <video controls style="width:100%; border-radius:8px; background:#000;"
-      src="https://www.w3schools.com/html/mov_bbb.mp4">
+      src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">
     </video>
     <p>观看视频后即可参加考试（不限观看时长）。</p >
   </div>
 
   <div class="card">
-    <h2>考试（10题 · 保留最高分）</h2>
+    <h2>考试（10题）</h2>
     <div id="questions"></div>
     <button id="submitBtn" onclick="submitExam()">提交考试</button>
     <p id="result"></p >
@@ -73,7 +74,10 @@ async function submitExam() {
   if (!name) { alert("请先输入姓名"); return; }
 
   submitting = true;
-  document.getElementById("submitBtn").disabled = true;
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerText = "正在保存...";
+  document.getElementById("result").innerText = "";
 
   let score = 0;
   questions.forEach((item, idx) => {
@@ -81,59 +85,41 @@ async function submitExam() {
     if (sel && Number(sel.value) === item.answer) score += 10;
   });
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
   try {
-    const queryUrl = `${SUPABASE_URL}/rest/v1/exam_records?name=eq.${encodeURIComponent(name)}&select=id,score&order=id.desc`;
-    const checkRes = await fetch(queryUrl, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_records`, {
+      method: "POST",
       headers: {
         "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      }
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ name: name, score: score }),
+      signal: controller.signal
     });
-    const records = await checkRes.json();
 
-    if (Array.isArray(records) && records.length > 0) {
-      const maxScore = Math.max(...records.map(r => r.score));
-      if (score > maxScore) {
-        const ids = records.map(r => r.id).join(",");
-        await fetch(`${SUPABASE_URL}/rest/v1/exam_records?id=in.(${ids})`, {
-          method: "DELETE",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY
-          }
-        });
-        await insertRecord(name, score);
-        document.getElementById("result").innerText = `得分：${score} 分（刷新最高分，已保存）`;
-      } else {
-        document.getElementById("result").innerText = `得分：${score} 分（未超过最高分 ${maxScore}，保留原记录）`;
-      }
-    } else {
-      await insertRecord(name, score);
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
       document.getElementById("result").innerText = `得分：${score} 分（已保存到后台）`;
+    } else {
+      const text = await res.text();
+      document.getElementById("result").innerText = `得分：${score} 分，但保存失败：${text}`;
     }
   } catch (err) {
-    console.error(err);
-    document.getElementById("result").innerText = "保存失败：" + err.message;
+    clearTimeout(timeoutId);
+    if (err.name === "AbortError") {
+      document.getElementById("result").innerText = `得分：${score} 分，但保存超时。可重新提交一次。`;
+    } else {
+      document.getElementById("result").innerText = "保存失败：" + err.message;
+    }
   } finally {
     submitting = false;
-    document.getElementById("submitBtn").disabled = false;
-  }
-}
-
-async function insertRecord(name, score) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_records`, {
-    method: "POST",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Prefer": "return=minimal"
-    },
-    body: JSON.stringify({ name: name, score: score })
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text);
+    btn.disabled = false;
+    btn.innerText = "提交考试";
   }
 }
 </script>
