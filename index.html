@@ -26,7 +26,7 @@
   <div class="card">
     <h2>安全视频学习</h2>
     <video controls style="width:100%; border-radius:8px; background:#000;"
-      src="https://www.w3schools.com/html/mov_bbb.mp4">
+      src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">
     </video>
     <p>观看视频后即可参加考试（不限观看时长）。</p >
   </div>
@@ -82,7 +82,8 @@ async function submitExam() {
   });
 
   try {
-    const queryUrl = `${SUPABASE_URL}/rest/v1/exam_records?name=eq.${encodeURIComponent(name)}&select=id,score&order=id.desc`;
+    // 1. 查该姓名所有记录
+    const queryUrl = `${SUPABASE_URL}/rest/v1/exam_records?name=eq.${encodeURIComponent(name)}&select=id,score`;
     const checkRes = await fetch(queryUrl, {
       headers: {
         "apikey": SUPABASE_KEY,
@@ -91,25 +92,29 @@ async function submitExam() {
     });
     const records = await checkRes.json();
 
+    let finalScore = score;
     if (Array.isArray(records) && records.length > 0) {
       const maxScore = Math.max(...records.map(r => r.score));
-      if (score > maxScore) {
-        const ids = records.map(r => r.id).join(",");
-        await fetch(`${SUPABASE_URL}/rest/v1/exam_records?id=in.(${ids})`, {
-          method: "DELETE",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY
-          }
-        });
-        await insertRecord(name, score);
-        document.getElementById("result").innerText = `得分：${score} 分（刷新最高分，已保存）`;
-      } else {
-        document.getElementById("result").innerText = `得分：${score} 分（未超过最高分 ${maxScore}，保留原记录）`;
-      }
+      finalScore = Math.max(maxScore, score);
+
+      // 2. 删掉该姓名所有旧记录
+      const ids = records.map(r => r.id).join(",");
+      await fetch(`${SUPABASE_URL}/rest/v1/exam_records?id=in.(${ids})`, {
+        method: "DELETE",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        }
+      });
+    }
+
+    // 3. 只插入最高分这一条
+    await insertRecord(name, finalScore);
+
+    if (finalScore === score) {
+      document.getElementById("result").innerText = `得分：${score} 分（刷新最高分，已保存）`;
     } else {
-      await insertRecord(name, score);
-      document.getElementById("result").innerText = `得分：${score} 分（已保存到后台）`;
+      document.getElementById("result").innerText = `得分：${score} 分（未超过原最高分 ${finalScore}，已保留最高分）`;
     }
   } catch (err) {
     console.error(err);
