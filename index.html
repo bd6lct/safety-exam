@@ -37,7 +37,13 @@
     <p id="result"></p >
   </div>
 
+<!-- Supabase JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://vatborjfrgtkgrglmtee.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const questions = [
   { q: "1. 发现安全隐患应该怎么做？", options: ["忽略", "立即上报", "等别人处理", "拍照发朋友圈"], answer: 1 },
   { q: "2. 灭火器使用前应先做什么？", options: ["直接喷", "拔掉保险销", "摇晃", "倒过来"], answer: 1 },
@@ -54,17 +60,28 @@ questions.forEach((item, idx) => {
   qBox.appendChild(div);
 });
 
-function submitExam() {
+async function submitExam() {
   const name = document.getElementById("name").value.trim();
   if (!name) { alert("请先输入姓名"); return; }
+
   let score = 0;
   questions.forEach((item, idx) => {
     const sel = document.querySelector(`input[name="q${idx}"]:checked`);
     if (sel && Number(sel.value) === item.answer) score += 33;
   });
   score = Math.min(score, 100);
-  document.getElementById("result").innerText = `得分：${score} 分（已记录）`;
-  localStorage.setItem("exam_" + name, score);
+
+  const { error } = await supabase
+    .from("exam_records")
+    .insert([{ name: name, score: score }]);
+
+  if (error) {
+    console.error(error);
+    alert("保存失败：" + error.message);
+  } else {
+    document.getElementById("result").innerText = `得分：${score} 分（已保存到后台）`;
+    localStorage.setItem("exam_" + name, score);
+  }
 }
 </script>
 </body>
