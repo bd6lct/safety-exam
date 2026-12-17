@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安全会议视频补课</title>
+<style>
+  body { font-family: sans-serif; background:#f5f7fa; margin:0; padding:16px; }
+  .card { background:#fff; border-radius:12px; padding:16px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  h1 { font-size:20px; margin:0 0 8px; }
+  input, button { width:100%; padding:10px; font-size:16px; border-radius:8px; border:1px solid #ddd; box-sizing:border-box; margin-top:8px; }
+  button { background:#2563eb; color:#fff; border:none; }
+  .q { margin-bottom:14px; }
+  .q p { font-weight:bold; margin:0 0 6px; }
+  label { display:block; margin:4px 0; }
+  #result { font-size:18px; font-weight:bold; color:#16a34a; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>安全会议视频补课</h1>
+    <p>六车队 · 补课截止 2026-12-31</p >
+    <input id="name" placeholder="请输入你的姓名" />
+  </div>
+
+  <div class="card">
+    <div style="background:#000;color:#fff;height:180px;display:flex;align-items:center;justify-content:center;border-radius:8px;">
+      视频播放区（简单版可换成图文）
+    </div>
+    <p>要求观看 40 分钟，看完后开始考试。</p >
+  </div>
+
+  <div class="card" id="exam">
+    <h2>考试（仅1次机会）</h2>
+    <div id="questions"></div>
+    <button onclick="submitExam()">提交考试</button>
+    <p id="result"></p >
+  </div>
+
+<script>
+const questions = [
+  { q: "1. 发现安全隐患应该怎么做？", options: ["忽略", "立即上报", "等别人处理", "拍照发朋友圈"], answer: 1 },
+  { q: "2. 灭火器使用前应先做什么？", options: ["直接喷", "拔掉保险销", "摇晃", "倒过来"], answer: 1 },
+  { q: "3. 安全会议视频要求看多少分钟？", options: ["10分钟", "20分钟", "40分钟", "60分钟"], answer: 2 }
+];
+
+const qBox = document.getElementById("questions");
+questions.forEach((item, idx) => {
+  const div = document.createElement("div");
+  div.className = "q";
+  div.innerHTML = `<p>${item.q}</p >` + item.options.map((opt, i) =>
+    `<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label>`
+  ).join("");
+  qBox.appendChild(div);
+});
+
+function submitExam() {
+  const name = document.getElementById("name").value.trim();
+  if (!name) { alert("请先输入姓名"); return; }
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    if (sel && Number(sel.value) === item.answer) score += 33;
+  });
+  score = Math.min(score, 100);
+  document.getElementById("result").innerText = `得分：${score} 分（已记录）`;
+  localStorage.setItem("exam_" + name, score);
+}
+</script>
+</body>
+</html>
