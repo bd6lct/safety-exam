@@ -24,13 +24,17 @@
   </div>
 
   <div class="card">
+    <h2>安全视频学习</h2>
+    <video controls style="width:100%; border-radius:8px; background:#000;"
+      src="https://www.w3schools.com/html/mov_bbb.mp4">
+    </video>
     <p>观看视频后即可参加考试（不限观看时长）。</p >
   </div>
 
   <div class="card">
-    <h2>考试（10题 · 仅1次机会）</h2>
+    <h2>考试（10题 · 保留最高分）</h2>
     <div id="questions"></div>
-    <button onclick="submitExam()">提交考试</button>
+    <button id="submitBtn" onclick="submitExam()">提交考试</button>
     <p id="result"></p >
   </div>
 
@@ -61,9 +65,15 @@ questions.forEach((item, idx) => {
   qBox.appendChild(div);
 });
 
+let submitting = false;
+
 async function submitExam() {
+  if (submitting) return;
   const name = document.getElementById("name").value.trim();
   if (!name) { alert("请先输入姓名"); return; }
+
+  submitting = true;
+  document.getElementById("submitBtn").disabled = true;
 
   let score = 0;
   questions.forEach((item, idx) => {
@@ -71,6 +81,46 @@ async function submitExam() {
     if (sel && Number(sel.value) === item.answer) score += 10;
   });
 
+  try {
+    const queryUrl = `${SUPABASE_URL}/rest/v1/exam_records?name=eq.${encodeURIComponent(name)}&select=id,score&order=id.desc`;
+    const checkRes = await fetch(queryUrl, {
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY
+      }
+    });
+    const records = await checkRes.json();
+
+    if (Array.isArray(records) && records.length > 0) {
+      const maxScore = Math.max(...records.map(r => r.score));
+      if (score > maxScore) {
+        const ids = records.map(r => r.id).join(",");
+        await fetch(`${SUPABASE_URL}/rest/v1/exam_records?id=in.(${ids})`, {
+          method: "DELETE",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          }
+        });
+        await insertRecord(name, score);
+        document.getElementById("result").innerText = `得分：${score} 分（刷新最高分，已保存）`;
+      } else {
+        document.getElementById("result").innerText = `得分：${score} 分（未超过最高分 ${maxScore}，保留原记录）`;
+      }
+    } else {
+      await insertRecord(name, score);
+      document.getElementById("result").innerText = `得分：${score} 分（已保存到后台）`;
+    }
+  } catch (err) {
+    console.error(err);
+    document.getElementById("result").innerText = "保存失败：" + err.message;
+  } finally {
+    submitting = false;
+    document.getElementById("submitBtn").disabled = false;
+  }
+}
+
+async function insertRecord(name, score) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_records`, {
     method: "POST",
     headers: {
@@ -81,12 +131,9 @@ async function submitExam() {
     },
     body: JSON.stringify({ name: name, score: score })
   });
-
-  if (res.ok) {
-    document.getElementById("result").innerText = "得分：" + score + " 分（已保存到后台）";
-  } else {
+  if (!res.ok) {
     const text = await res.text();
-    document.getElementById("result").innerText = "得分：" + score + " 分，但保存失败：" + text;
+    throw new Error(text);
   }
 }
 </script>
