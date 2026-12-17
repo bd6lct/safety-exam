@@ -8,9 +8,10 @@
   body { font-family: sans-serif; background:#f5f7fa; margin:0; padding:16px; }
   .card { background:#fff; border-radius:12px; padding:16px; margin-bottom:16px; }
   h1 { font-size:20px; }
-  input, button { width:100%; padding:10px; font-size:16px; margin-top:8px; box-sizing:border-box; }
+  input, button, a.btn { width:100%; padding:10px; font-size:16px; margin-top:8px; box-sizing:border-box; }
   button { background:#2563eb; color:#fff; border:none; border-radius:6px; }
   button:disabled { background:#93c5fd; }
+  a.btn { display:block; text-align:center; background:#16a34a; color:#fff; border-radius:6px; text-decoration:none; }
   .q { margin-bottom:14px; }
   .q p { font-weight:bold; }
   label { display:block; margin:4px 0; }
@@ -26,7 +27,8 @@
 
   <div class="card">
     <h2>安全视频学习</h2>
-    <video controls style="width:100%; border-radius:8px; background:#000;" src="video.mp4"></video>
+    <p>请先点击下方按钮观看视频：</p >
+    <a class="btn" href=" " target="_blank">点击打开视频</a >
     <p>观看视频后即可参加考试（不限观看时长）。</p >
   </div>
 
