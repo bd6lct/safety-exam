@@ -80,9 +80,20 @@ async function submitExam() {
   document.getElementById("result").innerText = "";
 
   let score = 0;
+  const details = [];
+
   questions.forEach((item, idx) => {
     const sel = document.querySelector(`input[name="q${idx}"]:checked`);
-    if (sel && Number(sel.value) === item.answer) score += 10;
+    const chosen = sel ? Number(sel.value) : null;
+    const correct = chosen === item.answer;
+    if (correct) score += 10;
+
+    details.push({
+      question: item.q,
+      chosen: chosen === null ? "未选" : item.options[chosen],
+      answer: item.options[item.answer],
+      correct: correct
+    });
   });
 
   const controller = new AbortController();
@@ -97,7 +108,7 @@ async function submitExam() {
         "Content-Type": "application/json",
         "Prefer": "return=minimal"
       },
-      body: JSON.stringify({ name: name, score: score }),
+      body: JSON.stringify({ name: name, score: score, details: details }),
       signal: controller.signal
     });
 
