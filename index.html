@@ -82,7 +82,7 @@ async function submitExam() {
   });
 
   try {
-    // 1. 查该姓名所有记录
+    // 1. 查该姓名所有旧记录
     const queryUrl = `${SUPABASE_URL}/rest/v1/exam_records?name=eq.${encodeURIComponent(name)}&select=id,score`;
     const checkRes = await fetch(queryUrl, {
       headers: {
@@ -97,7 +97,7 @@ async function submitExam() {
       const maxScore = Math.max(...records.map(r => r.score));
       finalScore = Math.max(maxScore, score);
 
-      // 2. 删掉该姓名所有旧记录
+      // 2. 先删掉该姓名所有旧记录
       const ids = records.map(r => r.id).join(",");
       await fetch(`${SUPABASE_URL}/rest/v1/exam_records?id=in.(${ids})`, {
         method: "DELETE",
@@ -108,7 +108,7 @@ async function submitExam() {
       });
     }
 
-    // 3. 只插入最高分这一条
+    // 3. 只插入最高分这条
     await insertRecord(name, finalScore);
 
     if (finalScore === score) {
