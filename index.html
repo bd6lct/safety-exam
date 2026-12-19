@@ -32,6 +32,13 @@
   .hint{font-size:12px;color:#888;line-height:1.6}
   .negative{color:#389e0d}
   .positive{color:#d9363e}
+  #loginBox{max-width:460px;margin:40px auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  #loginBox h1{font-size:20px;text-align:center}
+  .hidden{display:none}
+  .login-tabs{display:flex;gap:8px;margin:12px 0}
+  .login-tabs button{flex:1;margin:0}
+  .login-panel{display:none}
+  .login-panel.active{display:block}
   @media (max-width:600px){
     .row-4{grid-template-columns:repeat(2,minmax(0,1fr))}
     .row-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -41,9 +48,44 @@
 </head>
 <body>
 
+<div id="loginBox">
+  <h1>PTA 吨工资及油耗统计</h1>
+  <div class="login-tabs">
+    <button onclick="switchLoginTab('login')" id="tabBtnLogin">登录</button>
+    <button class="gray" onclick="switchLoginTab('register')" id="tabBtnRegister">注册</button>
+  </div>
+
+  <div id="panelLogin" class="login-panel active">
+    <label>手机号</label>
+    <input type="text" id="loginPhone" placeholder="请输入手机号">
+    <label>密码</label>
+    <input type="password" id="loginPassword" placeholder="请输入密码">
+    <button onclick="doLogin()">登录</button>
+    <p class="hint">登录后会记住账号密码，下次不用再登，除非点退出登录。</p>
+  </div>
+
+  <div id="panelRegister" class="login-panel">
+    <label>手机号</label>
+    <input type="text" id="regPhone" placeholder="请输入手机号">
+    <label>姓名</label>
+    <input type="text" id="regName" placeholder="请输入姓名">
+    <label>密码</label>
+    <input type="password" id="regPassword" placeholder="请输入密码">
+    <button onclick="doRegister()">注册</button>
+    <p class="hint">注册后请用手机号和密码登录。忘记密码请联系管理员重置。</p>
+  </div>
+</div>
+
+<div id="appArea" class="hidden">
+
 <div class="box">
   <h1>PTA 吨工资及油耗统计</h1>
   <h2>每日工作记录（24号月结）</h2>
+  <div style="margin-bottom:10px">
+    当前登录：<b id="currentUserText"></b>
+    <button class="gray" onclick="doLogout()">退出登录</button>
+    <button onclick="showChangePass()">修改密码</button>
+  </div>
 
   <div class="row row-2">
     <div>
@@ -102,7 +144,7 @@
   </div>
 
   <button onclick="addRecord()">添加工作记录（默认1趟）</button>
-  <button class="gray" onclick="loadAll()">刷新云端数据</button>
+  <button onclick="loadAll()">刷新云端数据</button>
   <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
 
   <p class="hint">
@@ -112,7 +154,8 @@
     油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
     车牌、驾驶员、罐体首次选定后自动记住（框会变绿），修改时会弹窗确认；装货单位和卸货单位首次选择后自动记住，后续直接改，不弹窗。<br>
     固定补贴：租房200、通讯50；五险一金个人扣款：养老560、医疗140、失业35、公积金310。加班费按24号月结周期录入，正常343元/天。<br>
-    超趟奖：按当月总趟数，37趟+300、41趟+600、44趟+800。
+    超趟奖：按当月总趟数，37趟+300、41趟+600、44趟+800。<br>
+    普通司机只能看/删自己的数据；管理员看全部。
   </p>
 </div>
 
@@ -279,10 +322,20 @@
   <div class="sum" id="totalBox"></div>
 </div>
 
+</div>
+
 <script>
 var SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0';
 var dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+var AUTH_KEY = 'pta_auth_phone';
+var PASS_KEY = 'pta_auth_pass';
+var IS_ADMIN_KEY = 'pta_auth_is_admin';
+
+var currentPhone = localStorage.getItem(AUTH_KEY) || '';
+var currentPass = localStorage.getItem(PASS_KEY) || '';
+var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
 var PLATE_KEY = 'hengyi_last_plate';
 var DRIVER_KEY = 'hengyi_last_driver';
@@ -302,6 +355,13 @@ var lastTo = localStorage.getItem(TO_KEY) || '高新';
 
 function saveFrom(v){ lastFrom = v; localStorage.setItem(FROM_KEY, v); }
 function saveTo(v){ lastTo = v; localStorage.setItem(TO_KEY, v); }
+
+function switchLoginTab(tab){
+  document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('panelRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('tabBtnLogin').className = tab === 'login' ? '' : 'gray';
+  document.getElementById('tabBtnRegister').className = tab === 'register' ? '' : 'gray';
+}
 
 function updateRememberedStyles(){
   var tankEl = document.getElementById('tank');
@@ -347,14 +407,116 @@ function confirmDriverChange(inp){
   alert('默认驾驶员已改为：' + newVal);
 }
 
+async function doLogin(){
+  var phone = document.getElementById('loginPhone').value.trim();
+  var pass = document.getElementById('loginPassword').value.trim();
+  if(!phone || !pass){ alert('请输入手机号和密码'); return; }
+
+  var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
+  if(res.error){ alert('登录失败：' + res.error.message); return; }
+  var data = res.data;
+  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '登录失败'); return; }
+
+  currentPhone = phone;
+  currentPass = pass;
+  isAdmin = !!data.is_admin;
+
+  localStorage.setItem(AUTH_KEY, phone);
+  localStorage.setItem(PASS_KEY, pass);
+  localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('appArea').classList.remove('hidden');
+  document.getElementById('currentUserText').textContent = phone + (isAdmin ? '（管理员）' : '');
+  await loadAll();
+}
+
+async function doRegister(){
+  var phone = document.getElementById('regPhone').value.trim();
+  var name = document.getElementById('regName').value.trim();
+  var pass = document.getElementById('regPassword').value.trim();
+  if(!phone || !pass){ alert('请填写手机号和密码'); return; }
+
+  var res = await dbClient.rpc('register_user', { p_phone: phone, p_password: pass, p_name: name });
+  if(res.error){ alert('注册失败：' + res.error.message); return; }
+  var data = res.data;
+  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '注册失败'); return; }
+
+  alert('注册成功，请用手机号和密码登录');
+  switchLoginTab('login');
+  document.getElementById('loginPhone').value = phone;
+  document.getElementById('loginPassword').value = '';
+}
+
+async function showChangePass(){
+  var oldPass = prompt('请输入旧密码：');
+  if(oldPass === null) return;
+  var newPass = prompt('请输入新密码：');
+  if(newPass === null) return;
+  if(!oldPass || !newPass){ alert('旧密码和新密码都要填'); return; }
+
+  var res = await dbClient.rpc('change_password', {
+    p_phone: currentPhone,
+    p_old: oldPass,
+    p_new: newPass
+  });
+  if(res.error){ alert('修改失败：' + res.error.message); return; }
+  var data = res.data;
+  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '修改失败'); return; }
+
+  currentPass = newPass;
+  localStorage.setItem(PASS_KEY, newPass);
+  alert('密码修改成功');
+}
+
+async function doLogout(){
+  localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(PASS_KEY);
+  localStorage.removeItem(IS_ADMIN_KEY);
+  location.reload();
+}
+
+async function checkLoginOnLoad(){
+  if(!currentPhone || !currentPass){
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('appArea').classList.add('hidden');
+    return;
+  }
+
+  var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
+  if(res.error || !res.data || !res.data.ok){
+    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(PASS_KEY);
+    localStorage.removeItem(IS_ADMIN_KEY);
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('appArea').classList.add('hidden');
+    return;
+  }
+
+  isAdmin = !!res.data.is_admin;
+  localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('appArea').classList.remove('hidden');
+  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
+  await loadAll();
+}
+
 async function loadAll(){
   try{
-    var res = await Promise.all([
-      dbClient.from('work_records').select('*').order('date', {ascending:true}),
-      dbClient.from('fuel_records').select('*').order('date', {ascending:true}),
-      dbClient.from('overtime_records').select('*').order('date', {ascending:true})
-    ]);
+    var wq = dbClient.from('work_records').select('*').order('date', {ascending:true});
+    var fq = dbClient.from('fuel_records').select('*').order('date', {ascending:true});
+    var oq = dbClient.from('overtime_records').select('*').order('date', {ascending:true});
+
+    if(!isAdmin){
+      wq = wq.eq('owner_phone', currentPhone);
+      fq = fq.eq('owner_phone', currentPhone);
+      oq = oq.eq('owner_phone', currentPhone);
+    }
+
+    var res = await Promise.all([wq, fq, oq]);
     var w = res[0], f = res[1], o = res[2];
+
     if(w.error) console.error(w.error);
     if(f.error) console.error(f.error);
     if(o.error) console.error(o.error);
@@ -363,15 +525,19 @@ async function loadAll(){
       return {
         id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
         plate: x.plate, driver: x.driver, trips: 1,
-        loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0)
+        loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0),
+        ownerPhone: x.owner_phone || ''
       };
     });
+
     fuelData = (f.data || []).map(function(x){
-      return { id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '' };
+      return { id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '', ownerPhone: x.owner_phone || '' };
     });
+
     overtimeData = (o.data || []).map(function(x){
-      return { id: x.id, date: x.date, amount: Number(x.amount || 0) };
+      return { id: x.id, date: x.date, amount: Number(x.amount || 0), ownerPhone: x.owner_phone || '' };
     });
+
     render();
   }catch(e){
     console.error(e);
@@ -391,6 +557,7 @@ async function addRecord(){
 
   if(!date){ alert('请选择日期'); return; }
   if(loadTons <= 0 && unloadTons <= 0){ alert('装货或卸货重量至少填一个'); return; }
+
   if(plate && lastPlate && plate !== lastPlate){
     var ok1 = confirm('车牌从 “' + lastPlate + '” 改成 “' + plate + '”，确认保存吗？');
     if(!ok1){ document.getElementById('plate').value = lastPlate; return; }
@@ -406,7 +573,7 @@ async function addRecord(){
 
   var res = await dbClient.from('work_records').insert({
     date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
-    load_tons: loadTons, unload_tons: unloadTons
+    load_tons: loadTons, unload_tons: unloadTons, owner_phone: currentPhone
   });
   if(res.error){ alert('保存失败：' + res.error.message); return; }
 
@@ -435,7 +602,9 @@ async function addFuel(){
   var note = document.getElementById('fuelNote').value.trim();
   if(!date || liters <= 0){ alert('请填写加油日期和升数'); return; }
 
-  var res = await dbClient.from('fuel_records').insert({ date: date, liters: liters, note: note });
+  var res = await dbClient.from('fuel_records').insert({
+    date: date, liters: liters, note: note, owner_phone: currentPhone
+  });
   if(res.error){ alert('保存失败：' + res.error.message); return; }
 
   document.getElementById('fuelLiters').value = '';
@@ -457,7 +626,9 @@ async function addOvertime(){
   if(!date){ alert('请选择加班日期'); return; }
   if(amount <= 0){ alert('请输入加班费金额'); return; }
 
-  var res = await dbClient.from('overtime_records').insert({ date: date, amount: amount });
+  var res = await dbClient.from('overtime_records').insert({
+    date: date, amount: amount, owner_phone: currentPhone
+  });
   if(res.error){ alert('保存失败：' + res.error.message); return; }
 
   document.getElementById('overtimeAmount').value = '';
@@ -479,10 +650,17 @@ async function clearAll(){
   if(input.trim() !== '清空'){ alert('输入不正确，已取消清空。'); return; }
   if(!confirm('第3次确认：最后确认，真的要清空全部云端数据吗？\n清空后无法恢复！')) return;
 
-  await dbClient.from('work_records').delete().neq('id', 0);
-  await dbClient.from('fuel_records').delete().neq('id', 0);
-  await dbClient.from('overtime_records').delete().neq('id', 0);
-  alert('已清空全部云端数据。');
+  if(isAdmin){
+    await dbClient.from('work_records').delete().neq('id', 0);
+    await dbClient.from('fuel_records').delete().neq('id', 0);
+    await dbClient.from('overtime_records').delete().neq('id', 0);
+  }else{
+    await dbClient.from('work_records').delete().eq('owner_phone', currentPhone);
+    await dbClient.from('fuel_records').delete().eq('owner_phone', currentPhone);
+    await dbClient.from('overtime_records').delete().eq('owner_phone', currentPhone);
+  }
+
+  alert('已清空可清空的云端数据。');
   await loadAll();
 }
 
@@ -748,7 +926,7 @@ lastFrom = document.getElementById('from').value;
 lastTo = document.getElementById('to').value;
 
 updateRememberedStyles();
-loadAll();
+checkLoginOnLoad();
 </script>
 </body>
 </html>
