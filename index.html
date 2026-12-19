@@ -337,24 +337,48 @@ var currentPhone = localStorage.getItem(AUTH_KEY) || '';
 var currentPass = localStorage.getItem(PASS_KEY) || '';
 var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
-var PLATE_KEY = 'hengyi_last_plate';
-var DRIVER_KEY = 'hengyi_last_driver';
-var TANK_KEY = 'hengyi_last_tank';
-var FROM_KEY = 'hengyi_last_from';
-var TO_KEY = 'hengyi_last_to';
+// 改为按手机号区分记忆，避免不同账号串号
+function userKey(base){
+  return base + '_' + (currentPhone || 'guest');
+}
 
 var workData = [];
 var fuelData = [];
 var overtimeData = [];
 
-var lastTank = localStorage.getItem(TANK_KEY) || '39';
-var lastPlate = localStorage.getItem(PLATE_KEY) || '';
-var lastDriver = localStorage.getItem(DRIVER_KEY) || '';
-var lastFrom = localStorage.getItem(FROM_KEY) || '逸盛';
-var lastTo = localStorage.getItem(TO_KEY) || '高新';
+var lastTank = '39';
+var lastPlate = '';
+var lastDriver = '';
+var lastFrom = '逸盛';
+var lastTo = '高新';
 
-function saveFrom(v){ lastFrom = v; localStorage.setItem(FROM_KEY, v); }
-function saveTo(v){ lastTo = v; localStorage.setItem(TO_KEY, v); }
+function loadUserPrefs(){
+  if(!currentPhone){
+    lastTank = '39';
+    lastPlate = '';
+    lastDriver = '';
+    lastFrom = '逸盛';
+    lastTo = '高新';
+    return;
+  }
+  lastTank = localStorage.getItem(userKey('hengyi_last_tank')) || '39';
+  lastPlate = localStorage.getItem(userKey('hengyi_last_plate')) || '';
+  lastDriver = localStorage.getItem(userKey('hengyi_last_driver')) || '';
+  lastFrom = localStorage.getItem(userKey('hengyi_last_from')) || '逸盛';
+  lastTo = localStorage.getItem(userKey('hengyi_last_to')) || '高新';
+}
+
+function syncInputsFromPrefs(){
+  document.getElementById('plate').value = lastPlate || '';
+  document.getElementById('driver').value = lastDriver || '';
+  document.getElementById('tank').value = lastTank || '39';
+  document.getElementById('from').value = lastFrom || '逸盛';
+  document.getElementById('to').value = lastTo || '高新';
+  updateRememberedStyles();
+}
+
+function saveFrom(v){ lastFrom = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_from'), v); }
+function saveTo(v){ lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); }
 
 function switchLoginTab(tab){
   document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
@@ -367,7 +391,7 @@ function updateRememberedStyles(){
   var tankEl = document.getElementById('tank');
   var plateEl = document.getElementById('plate');
   var driverEl = document.getElementById('driver');
-  if(localStorage.getItem(TANK_KEY)) tankEl.classList.add('remembered'); else tankEl.classList.remove('remembered');
+  if(currentPhone && localStorage.getItem(userKey('hengyi_last_tank'))) tankEl.classList.add('remembered'); else tankEl.classList.remove('remembered');
   if(lastPlate) plateEl.classList.add('remembered'); else plateEl.classList.remove('remembered');
   if(lastDriver) driverEl.classList.add('remembered'); else driverEl.classList.remove('remembered');
 }
@@ -378,7 +402,7 @@ function confirmTankChange(sel){
   var ok = confirm('确认把默认罐体从 ' + lastTank + '方 改成 ' + newVal + '方 吗？\n确认后以后默认都按 ' + newVal + '方计算，可随时再改。');
   if(!ok){ sel.value = lastTank; return; }
   lastTank = newVal;
-  localStorage.setItem(TANK_KEY, newVal);
+  if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), newVal);
   updateRememberedStyles();
   alert('默认罐体已改为：' + newVal + '方');
 }
@@ -386,11 +410,11 @@ function confirmTankChange(sel){
 function confirmPlateChange(inp){
   var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
-  if(!lastPlate){ lastPlate = newVal; if(newVal) localStorage.setItem(PLATE_KEY, newVal); updateRememberedStyles(); return; }
+  if(!lastPlate){ lastPlate = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal); updateRememberedStyles(); return; }
   var ok = confirm('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新车牌，可随时再改。');
   if(!ok){ inp.value = lastPlate; return; }
   lastPlate = newVal;
-  localStorage.setItem(PLATE_KEY, newVal);
+  if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
   updateRememberedStyles();
   alert('默认车牌已改为：' + newVal);
 }
@@ -398,11 +422,11 @@ function confirmPlateChange(inp){
 function confirmDriverChange(inp){
   var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
-  if(!lastDriver){ lastDriver = newVal; if(newVal) localStorage.setItem(DRIVER_KEY, newVal); updateRememberedStyles(); return; }
+  if(!lastDriver){ lastDriver = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal); updateRememberedStyles(); return; }
   var ok = confirm('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新驾驶员，可随时再改。');
   if(!ok){ inp.value = lastDriver; return; }
   lastDriver = newVal;
-  localStorage.setItem(DRIVER_KEY, newVal);
+  if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
   updateRememberedStyles();
   alert('默认驾驶员已改为：' + newVal);
 }
@@ -424,6 +448,9 @@ async function doLogin(){
   localStorage.setItem(AUTH_KEY, phone);
   localStorage.setItem(PASS_KEY, pass);
   localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+
+  loadUserPrefs();
+  syncInputsFromPrefs();
 
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
@@ -495,6 +522,9 @@ async function checkLoginOnLoad(){
 
   isAdmin = !!res.data.is_admin;
   localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+
+  loadUserPrefs();
+  syncInputsFromPrefs();
 
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
@@ -577,9 +607,9 @@ async function addRecord(){
   });
   if(res.error){ alert('保存失败：' + res.error.message); return; }
 
-  if(plate){ lastPlate = plate; localStorage.setItem(PLATE_KEY, plate); }
-  if(driver){ lastDriver = driver; localStorage.setItem(DRIVER_KEY, driver); }
-  lastTank = tank; localStorage.setItem(TANK_KEY, tank);
+  if(plate){ lastPlate = plate; if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), plate); }
+  if(driver){ lastDriver = driver; if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), driver); }
+  lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
   saveFrom(from); saveTo(to);
   updateRememberedStyles();
 
@@ -914,18 +944,9 @@ function render(){
 document.getElementById('date').value = new Date().toISOString().slice(0,10);
 document.getElementById('fuelDate').value = new Date().toISOString().slice(0,10);
 document.getElementById('overtimeDate').value = new Date().toISOString().slice(0,10);
-document.getElementById('plate').value = localStorage.getItem(PLATE_KEY) || '';
-document.getElementById('driver').value = localStorage.getItem(DRIVER_KEY) || '';
-document.getElementById('tank').value = localStorage.getItem(TANK_KEY) || '39';
-document.getElementById('from').value = localStorage.getItem(FROM_KEY) || '逸盛';
-document.getElementById('to').value = localStorage.getItem(TO_KEY) || '高新';
-lastTank = document.getElementById('tank').value;
-lastPlate = document.getElementById('plate').value;
-lastDriver = document.getElementById('driver').value;
-lastFrom = document.getElementById('from').value;
-lastTo = document.getElementById('to').value;
 
-updateRememberedStyles();
+loadUserPrefs();
+syncInputsFromPrefs();
 checkLoginOnLoad();
 </script>
 </body>
