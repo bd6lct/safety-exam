@@ -88,23 +88,13 @@
   </div>
 
   <div class="row row-2">
-    <div>
-      <label>车牌号</label>
-      <input type="text" id="plate" onchange="confirmPlateChange(this)" placeholder="如 浙A12345">
-    </div>
-    <div>
-      <label>驾驶员</label>
-      <input type="text" id="driver" onchange="confirmDriverChange(this)" placeholder="请输入姓名">
-    </div>
+    <div><label>车牌号</label><input type="text" id="plate" onchange="confirmPlateChange(this)" placeholder="如 浙A12345"></div>
+    <div><label>驾驶员</label><input type="text" id="driver" onchange="confirmDriverChange(this)" placeholder="请输入姓名"></div>
   </div>
 
   <div class="row row-2">
-    <div>
-      <label>日期</label>
-      <input type="date" id="date">
-    </div>
-    <div>
-      <label>罐体</label>
+    <div><label>日期</label><input type="date" id="date"></div>
+    <div><label>罐体</label>
       <select id="tank" onchange="confirmTankChange(this)">
         <option value="39">39方（小罐）</option>
         <option value="45">45方（大罐）</option>
@@ -113,15 +103,13 @@
   </div>
 
   <div class="row row-2">
-    <div>
-      <label>装货单位</label>
+    <div><label>装货单位</label>
       <select id="from" onchange="saveFrom(this.value)">
         <option value="逸盛">逸盛</option>
         <option value="新材料">新材料</option>
       </select>
     </div>
-    <div>
-      <label>卸货单位</label>
+    <div><label>卸货单位</label>
       <select id="to" onchange="saveTo(this.value)">
         <option value="高新">高新</option>
         <option value="聚合物">聚合物</option>
@@ -133,14 +121,8 @@
   </div>
 
   <div class="row row-2">
-    <div>
-      <label>装货重量(吨)</label>
-      <input type="number" id="loadTons" step="0.01" placeholder="如 30.50">
-    </div>
-    <div>
-      <label>卸货重量(吨)</label>
-      <input type="number" id="unloadTons" step="0.01" placeholder="如 30.20">
-    </div>
+    <div><label>装货重量(吨)</label><input type="number" id="loadTons" step="0.01" placeholder="如 30.50"></div>
+    <div><label>卸货重量(吨)</label><input type="number" id="unloadTons" step="0.01" placeholder="如 30.20"></div>
   </div>
 
   <button onclick="addRecord()">添加工作记录（默认1趟）</button>
@@ -162,18 +144,9 @@
 <div class="box">
   <h2>加油记录录入</h2>
   <div class="row row-3">
-    <div>
-      <label>加油日期</label>
-      <input type="date" id="fuelDate">
-    </div>
-    <div>
-      <label>加油升数(L)</label>
-      <input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5">
-    </div>
-    <div>
-      <label>备注</label>
-      <input type="text" id="fuelNote" placeholder="如 中石化/车牌">
-    </div>
+    <div><label>加油日期</label><input type="date" id="fuelDate"></div>
+    <div><label>加油升数(L)</label><input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5"></div>
+    <div><label>备注</label><input type="text" id="fuelNote" placeholder="如 中石化/车牌"></div>
   </div>
   <button class="orange" onclick="addFuel()">添加加油记录</button>
 </div>
@@ -181,9 +154,7 @@
 <div class="box">
   <h2>加油明细</h2>
   <table id="fuelTable">
-    <thead>
-      <tr><th>加油日期</th><th>升数(L)</th><th>备注</th><th>操作</th></tr>
-    </thead>
+    <thead><tr><th>加油日期</th><th>升数(L)</th><th>备注</th><th>操作</th></tr></thead>
     <tbody></tbody>
   </table>
 </div>
@@ -191,9 +162,7 @@
 <div class="box">
   <h2>标准油耗对照表（每趟固定）</h2>
   <table>
-    <thead>
-      <tr><th>装货单位</th><th>卸货单位</th><th>39方（小罐）</th><th>45方（大罐）</th></tr>
-    </thead>
+    <thead><tr><th>装货单位</th><th>卸货单位</th><th>39方（小罐）</th><th>45方（大罐）</th></tr></thead>
     <tbody>
       <tr><td rowspan="5">逸盛</td><td>高新</td><td>94 L</td><td>91 L</td></tr>
       <tr><td>聚合物</td><td>94 L</td><td>91 L</td></tr>
@@ -232,9 +201,7 @@
 <div class="box">
   <h2>吨工资标准对照表（39方 / 45方）</h2>
   <table>
-    <thead>
-      <tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr>
-    </thead>
+    <thead><tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr></thead>
     <tbody>
       <tr><td rowspan="2">39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
       <tr><td>&lt;34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>11.0</td><td>10.5</td></tr>
@@ -255,17 +222,13 @@
 
   <h3>吨工资汇总</h3>
   <table id="sumTable">
-    <thead>
-      <tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr>
-    </thead>
+    <thead><tr><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr></thead>
     <tbody></tbody>
   </table>
 
   <h3>油耗汇总</h3>
   <table id="fuelSumTable">
-    <thead>
-      <tr><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(实际-标准)</th></tr>
-    </thead>
+    <thead><tr><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(标准-实际)</th></tr></thead>
     <tbody></tbody>
   </table>
 </div>
@@ -290,14 +253,8 @@
 <div class="box">
   <h2>加班费/超趟奖录入（按24号月结周期）</h2>
   <div class="row row-2">
-    <div>
-      <label>加班日期（所属月结周期自动识别）</label>
-      <input type="date" id="overtimeDate">
-    </div>
-    <div>
-      <label>加班费金额（元）</label>
-      <input type="number" id="overtimeAmount" step="0.01" placeholder="如 343">
-    </div>
+    <div><label>加班日期（所属月结周期自动识别）</label><input type="date" id="overtimeDate"></div>
+    <div><label>加班费金额（元）</label><input type="number" id="overtimeAmount" step="0.01" placeholder="如 343"></div>
   </div>
   <button class="orange" onclick="addOvertime()">添加加班费记录</button>
   <p class="hint">超趟奖自动按当月总趟数计算：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元（按最高档）。</p>
@@ -337,10 +294,7 @@ var currentPhone = localStorage.getItem(AUTH_KEY) || '';
 var currentPass = localStorage.getItem(PASS_KEY) || '';
 var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
-// 改为按手机号区分记忆，避免不同账号串号
-function userKey(base){
-  return base + '_' + (currentPhone || 'guest');
-}
+function userKey(base){ return base + '_' + (currentPhone || 'guest'); }
 
 var workData = [];
 var fuelData = [];
@@ -354,11 +308,7 @@ var lastTo = '高新';
 
 function loadUserPrefs(){
   if(!currentPhone){
-    lastTank = '39';
-    lastPlate = '';
-    lastDriver = '';
-    lastFrom = '逸盛';
-    lastTo = '高新';
+    lastTank = '39'; lastPlate = ''; lastDriver = ''; lastFrom = '逸盛'; lastTo = '高新';
     return;
   }
   lastTank = localStorage.getItem(userKey('hengyi_last_tank')) || '39';
@@ -377,8 +327,47 @@ function syncInputsFromPrefs(){
   updateRememberedStyles();
 }
 
-function saveFrom(v){ lastFrom = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_from'), v); }
-function saveTo(v){ lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); }
+function saveFrom(v){ lastFrom = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_from'), v); saveCloudPrefs(); }
+function saveTo(v){ lastTo = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_to'), v); saveCloudPrefs(); }
+
+async function saveCloudPrefs(){
+  if(!currentPhone) return;
+  try{
+    await dbClient.from('app_users').update({
+      last_plate: lastPlate || '',
+      last_driver: lastDriver || '',
+      last_tank: lastTank || '39',
+      last_from: lastFrom || '逸盛',
+      last_to: lastTo || '高新'
+    }).eq('phone', currentPhone);
+  }catch(e){ console.error(e); }
+}
+
+async function loadCloudPrefs(){
+  if(!currentPhone) return;
+  try{
+    var res = await dbClient.from('app_users')
+      .select('last_plate,last_driver,last_tank,last_from,last_to')
+      .eq('phone', currentPhone)
+      .maybeSingle();
+    if(res.data){
+      var d = res.data;
+      if(d.last_plate) lastPlate = d.last_plate;
+      if(d.last_driver) lastDriver = d.last_driver;
+      if(d.last_tank) lastTank = d.last_tank;
+      if(d.last_from) lastFrom = d.last_from;
+      if(d.last_to) lastTo = d.last_to;
+      if(currentPhone){
+        localStorage.setItem(userKey('hengyi_last_plate'), lastPlate);
+        localStorage.setItem(userKey('hengyi_last_driver'), lastDriver);
+        localStorage.setItem(userKey('hengyi_last_tank'), lastTank);
+        localStorage.setItem(userKey('hengyi_last_from'), lastFrom);
+        localStorage.setItem(userKey('hengyi_last_to'), lastTo);
+      }
+      syncInputsFromPrefs();
+    }
+  }catch(e){ console.error(e); }
+}
 
 function switchLoginTab(tab){
   document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
@@ -403,6 +392,7 @@ function confirmTankChange(sel){
   if(!ok){ sel.value = lastTank; return; }
   lastTank = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), newVal);
+  saveCloudPrefs();
   updateRememberedStyles();
   alert('默认罐体已改为：' + newVal + '方');
 }
@@ -410,11 +400,12 @@ function confirmTankChange(sel){
 function confirmPlateChange(inp){
   var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
-  if(!lastPlate){ lastPlate = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal); updateRememberedStyles(); return; }
+  if(!lastPlate){ lastPlate = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal); saveCloudPrefs(); updateRememberedStyles(); return; }
   var ok = confirm('确认把默认车牌从 “' + lastPlate + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新车牌，可随时再改。');
   if(!ok){ inp.value = lastPlate; return; }
   lastPlate = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
+  saveCloudPrefs();
   updateRememberedStyles();
   alert('默认车牌已改为：' + newVal);
 }
@@ -422,11 +413,12 @@ function confirmPlateChange(inp){
 function confirmDriverChange(inp){
   var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
-  if(!lastDriver){ lastDriver = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal); updateRememberedStyles(); return; }
+  if(!lastDriver){ lastDriver = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal); saveCloudPrefs(); updateRememberedStyles(); return; }
   var ok = confirm('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？\n确认后以后默认使用新驾驶员，可随时再改。');
   if(!ok){ inp.value = lastDriver; return; }
   lastDriver = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
+  saveCloudPrefs();
   updateRememberedStyles();
   alert('默认驾驶员已改为：' + newVal);
 }
@@ -438,23 +430,28 @@ async function doLogin(){
 
   var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
   if(res.error){ alert('登录失败：' + res.error.message); return; }
+
   var data = res.data;
-  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '登录失败'); return; }
+  var row = Array.isArray(data) ? data[0] : data;
+  var ok = row && (row.success === true || row.ok === true || row.phone);
 
-  currentPhone = phone;
+  if(!ok){ alert((row && (row.msg || row.message)) || '账号或密码错误'); return; }
+
+  currentPhone = row.phone || phone;
   currentPass = pass;
-  isAdmin = !!data.is_admin;
+  isAdmin = !!(row.is_admin || row.isAdmin);
 
-  localStorage.setItem(AUTH_KEY, phone);
+  localStorage.setItem(AUTH_KEY, currentPhone);
   localStorage.setItem(PASS_KEY, pass);
   localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
 
   loadUserPrefs();
+  await loadCloudPrefs();
   syncInputsFromPrefs();
 
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
-  document.getElementById('currentUserText').textContent = phone + (isAdmin ? '（管理员）' : '');
+  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
   await loadAll();
 }
 
@@ -466,8 +463,13 @@ async function doRegister(){
 
   var res = await dbClient.rpc('register_user', { p_phone: phone, p_password: pass, p_name: name });
   if(res.error){ alert('注册失败：' + res.error.message); return; }
+
   var data = res.data;
-  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '注册失败'); return; }
+  var row = Array.isArray(data) ? data[0] : data;
+  if(!row || (row.success !== true && row.ok !== true)){
+    alert((row && (row.msg || row.message)) || '注册失败');
+    return;
+  }
 
   alert('注册成功，请用手机号和密码登录');
   switchLoginTab('login');
@@ -485,11 +487,16 @@ async function showChangePass(){
   var res = await dbClient.rpc('change_password', {
     p_phone: currentPhone,
     p_old: oldPass,
-    p_new: newPass
+    p_new: newPass,
+    p_new_password: newPass
   });
   if(res.error){ alert('修改失败：' + res.error.message); return; }
   var data = res.data;
-  if(!data || !data.ok){ alert(data && data.msg ? data.msg : '修改失败'); return; }
+  var row = Array.isArray(data) ? data[0] : data;
+  if(!row || (row.success !== true && row.ok !== true)){
+    alert((row && (row.msg || row.message)) || '修改失败');
+    return;
+  }
 
   currentPass = newPass;
   localStorage.setItem(PASS_KEY, newPass);
@@ -511,7 +518,11 @@ async function checkLoginOnLoad(){
   }
 
   var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
-  if(res.error || !res.data || !res.data.ok){
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  var ok = !res.error && row && (row.success === true || row.ok === true || row.phone);
+
+  if(!ok){
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(PASS_KEY);
     localStorage.removeItem(IS_ADMIN_KEY);
@@ -520,10 +531,11 @@ async function checkLoginOnLoad(){
     return;
   }
 
-  isAdmin = !!res.data.is_admin;
+  isAdmin = !!(row.is_admin || row.isAdmin);
   localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
 
   loadUserPrefs();
+  await loadCloudPrefs();
   syncInputsFromPrefs();
 
   document.getElementById('loginBox').classList.add('hidden');
@@ -611,6 +623,7 @@ async function addRecord(){
   if(driver){ lastDriver = driver; if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), driver); }
   lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
   saveFrom(from); saveTo(to);
+  saveCloudPrefs();
   updateRememberedStyles();
 
   document.getElementById('loadTons').value = '';
@@ -769,9 +782,9 @@ function render(){
     });
   }
 
-  var data = filterValue === 'all' ? allWork : allWork.filter(function(r){ return settlePeriod(r.date) === currentPeriod; });
-  var fuel = filterValue === 'all' ? allFuel : allFuel.filter(function(f){ return settlePeriod(f.date) === currentPeriod; });
-  var overtime = filterValue === 'all' ? allOvertime : allOvertime.filter(function(o){ return settlePeriod(o.date) === currentPeriod; });
+  var data = filterValue === 'all' ? allWork : allWork.filter(function(r){ return settlePeriod(r.date) === (filterValue === 'current' ? currentPeriod : filterValue); });
+  var fuel = filterValue === 'all' ? allFuel : allFuel.filter(function(f){ return settlePeriod(f.date) === (filterValue === 'current' ? currentPeriod : filterValue); });
+  var overtime = filterValue === 'all' ? allOvertime : allOvertime.filter(function(o){ return settlePeriod(o.date) === (filterValue === 'current' ? currentPeriod : filterValue); });
 
   var fuelBody = document.querySelector('#fuelTable tbody');
   fuelBody.innerHTML = '';
@@ -877,7 +890,7 @@ function render(){
 
   Object.values(fuelMap).sort(function(a,b){ return a.period.localeCompare(b.period); }).forEach(function(s){
     var actual = s.actualFuel || 0;
-    var diff = actual - s.stdFuel;
+    var diff = s.stdFuel - actual;
     totalStd += s.stdFuel;
     totalActual += actual;
     var diffClass = diff > 0 ? 'positive' : 'negative';
@@ -931,13 +944,15 @@ function render(){
     payBody.appendChild(tr);
   });
 
+  var totalDiff = totalStd - totalActual;
+  var totalDiffClass = totalDiff > 0 ? 'positive' : 'negative';
   document.getElementById('totalBox').innerHTML =
     '吨工资及路面补贴合计：<span class="big">' + grandTonAndSubsidy.toFixed(2) + ' 元</span><br>' +
      '<b>应发工资合计：' + totalGross.toFixed(2) + ' 元</b>　' +
      '<b>实发工资合计：' + totalNet.toFixed(2) + ' 元</b><br>' +
      '标准油耗合计：<b>' + totalStd.toFixed(1) + ' L</b>　' +
      '实际加油合计：<b>' + totalActual.toFixed(1) + ' L</b>　' +
-     '差值（实际-标准）：<b class="' + (totalActual - totalStd > 0 ? 'positive' : 'negative') + '">' + (totalActual - totalStd).toFixed(1) + ' L</b>' +
+     '差值（标准-实际）：<b class="' + totalDiffClass + '">' + totalDiff.toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；加班费及超趟奖已按24号月结周期计入。</div>';
 }
 
