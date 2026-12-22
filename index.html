@@ -278,7 +278,7 @@
       </table>
       <h3>趟数、油耗汇总</h3>
       <table id="fuelSumTable">
-        <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>差值(标准-实际)</th></tr></thead>
+        <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>当月（标准-实际）</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -318,9 +318,9 @@
       <table>
         <thead><tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr></thead>
         <tbody>
-          <tr><td rowspan="2">39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
+          <tr><td rowspan="2">39方（罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
           <tr><td>&lt;34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>11.0</td><td>10.5</td></tr>
-          <tr><td rowspan="2">45方（大罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
+          <tr><td rowspan="2">45方（罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
           <tr><td>&lt;34趟</td><td>10.9</td><td>10.9</td><td>10.9</td><td>10.5</td><td>10.1</td></tr>
         </tbody>
       </table>
@@ -1492,15 +1492,12 @@ function render(){
 
   var fuelSumBody = document.querySelector('#fuelSumTable tbody');
   fuelSumBody.innerHTML = '';
-  var totalStd = 0, totalActual = 0;
 
   Object.values(fuelMap).sort(function(a,b){
     return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner);
   }).forEach(function(s){
     var actual = s.actualFuel || 0;
     var diff = s.stdFuel - actual;
-    totalStd += s.stdFuel;
-    totalActual += actual;
     var diffClass = diff > 0 ? 'positive' : 'negative';
     var tr = document.createElement('tr');
     tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
@@ -1560,14 +1557,31 @@ function render(){
     payBody.appendChild(tr);
   });
 
-  var totalDiff = totalStd - totalActual;
-  var totalDiffClass = totalDiff > 0 ? 'positive' : 'negative';
+  var currentYear = String(new Date().getFullYear());
+  var yearStart = currentYear + '-01-01';
+  var yearEnd = currentYear + '-12-24';
+  var yearStd = 0, yearActual = 0;
+
+  allWork.forEach(function(r){
+    if(r.date && r.date >= yearStart && r.date <= yearEnd){
+      yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+    }
+  });
+  allFuel.forEach(function(f){
+    if(f.date && f.date >= yearStart && f.date <= yearEnd){
+      yearActual += Number(f.liters || 0);
+    }
+  });
+
+  var yearDiff = yearStd - yearActual;
+  var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
+
   document.getElementById('totalBox').innerHTML =
      '<b>应发工资合计：' + totalGross.toFixed(2) + ' 元</b>　' +
-     '<b style="color:#d9363e">实发工资合计：' + totalNet.toFixed(2) + ' 元</b><br>' +
-     '标准油耗合计：<b>' + totalStd.toFixed(1) + ' L</b>　' +
-     '实际加油合计：<b>' + totalActual.toFixed(1) + ' L</b>　' +
-     '差值（标准-实际）：<b class="' + totalDiffClass + '">' + totalDiff.toFixed(1) + ' L</b>' +
+     '<b style="color:#d9363e">实发工资合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
+     '全年标准油耗（' + currentYear + '年1月1日～12月24日）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
+     '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
+     '全年（标准-实际）：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖/加班费按手动录入金额计入。</div>';
 }
 
