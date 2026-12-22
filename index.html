@@ -120,7 +120,7 @@
     当前登录：<b id="currentUserText"></b>
     <button class="gray" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="doLogout()">退出登录</button>
     <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangePass()">修改密码</button>
-    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="loadAll()">刷新云端数据</button>
+    <button id="refreshCloudBtn" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="manualRefreshCloud()">刷新云端数据</button>
   </div>
 
   <div id="adminViewBar" class="admin-bar hidden">
@@ -865,6 +865,23 @@ async function checkLoginOnLoad(){
   updateAdminBarUI();
   switchSubTab('work');
   await loadAll();
+}
+
+async function manualRefreshCloud(){
+  var btn = document.getElementById('refreshCloudBtn');
+  if(!btn) return;
+  var oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '刷新中...';
+  try{
+    await loadAll();
+    showToast('云端数据已刷新');
+  } catch(e){
+    alertModal('刷新失败，请检查网络');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
 }
 
 async function loadAll(){
