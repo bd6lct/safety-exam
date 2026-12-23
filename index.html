@@ -118,7 +118,7 @@
     <b id="currentUserText"></b>
     <button class="gray" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="doLogout()">退出登录</button>
     <button id="refreshCloudBtn" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="manualRefreshCloud()">刷新云端数据</button>
-    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangeAccount()">修改账号名</button>
+    <button id="changeAccountBtn" class="hidden" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangeAccount()">修改账号名</button>
     <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangePass()">修改密码</button>
   </div>
 
@@ -465,7 +465,9 @@ function showModal(opts){
     var cancelBtn = document.getElementById('modalCancel');
     cancelBtn.style.display = opts.showCancel === false ? 'none' : '';
     cancelBtn.textContent = opts.cancelText || '返回';
-    document.getElementById('modalOk').textContent = opts.okText || '确定';
+    var okBtn = document.getElementById('modalOk');
+    okBtn.style.display = '';
+    okBtn.textContent = opts.okText || '确定';
     document.getElementById('modalMask').classList.add('show');
     document.getElementById('modalBox').classList.add('show');
   });
@@ -473,6 +475,8 @@ function showModal(opts){
 function closeModal(val){
   document.getElementById('modalMask').classList.remove('show');
   document.getElementById('modalBox').classList.remove('show');
+  document.getElementById('modalOk').style.display = '';
+  document.getElementById('modalCancel').style.display = '';
   var r = modalResolve;
   modalResolve = null;
   if(r) r(val);
@@ -494,7 +498,8 @@ function showAutoPopup(msg, ms){
   inp.value = '';
   var cancelBtn = document.getElementById('modalCancel');
   cancelBtn.style.display = 'none';
-  document.getElementById('modalOk').textContent = '确定';
+  var okBtn = document.getElementById('modalOk');
+  okBtn.style.display = 'none';
   document.getElementById('modalMask').classList.add('show');
   document.getElementById('modalBox').classList.add('show');
   autoPopupTimer = setTimeout(function(){
@@ -502,6 +507,7 @@ function showAutoPopup(msg, ms){
       document.getElementById('modalMask').classList.remove('show');
       document.getElementById('modalBox').classList.remove('show');
       cancelBtn.style.display = '';
+      okBtn.style.display = '';
     }
     autoPopupTimer = null;
   }, ms || 1500);
@@ -719,6 +725,13 @@ function confirmDriverChange(inp){
 
 function updateAdminBarUI(){
   var bar = document.getElementById('adminViewBar');
+  var changeAccBtn = document.getElementById('changeAccountBtn');
+  if(changeAccBtn){
+    changeAccBtn.classList.toggle('hidden', !isAdmin);
+    if(isAdmin){
+      changeAccBtn.textContent = (adminViewMode === 'all' && adminUserFilter !== 'all') ? '代改所选账号名' : '修改账号名';
+    }
+  }
   if(!isAdmin){
     bar.classList.add('hidden');
     return;
@@ -754,6 +767,7 @@ function switchAdminView(mode){
 
 function changeAdminUserFilter(val){
   adminUserFilter = val;
+  updateAdminBarUI();
   render();
 }
 
@@ -858,7 +872,7 @@ async function doLogin(){
 }
 
 function showForgotPassword(){
-  alertModal('本系统未绑定短信/邮箱验证，忘记密码请联系管理员重置。\n\n管理员操作：登录后点“看他人/全员”，在下拉框选中该账号，再点“重置所选账号密码”。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
+  alertModal('本系统未绑定短信/邮箱验证，忘记密码请联系管理员重置。\n\n管理员操作：登录后点“重置所选账号密码”。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
 }
 
 async function doRegister(){
@@ -935,8 +949,47 @@ async function showChangePass(){
   showToast('密码修改成功');
 }
 
-async function showChangeAccount(){
+async function adminChangeOtherAccount(targetPhone){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+  if(adminPass === null) return;
+  var newPhone = await promptModal('请输入账号 ' + targetPhone + ' 的新账号名：', 'text');
+  if(newPhone === null) return;
+  adminPass = adminPass.trim();
+  newPhone = newPhone.trim();
+  if(!adminPass || !newPhone){ showToast('管理员密码和新账号名都要填'); return; }
+  if(newPhone === targetPhone){ showToast('新账号名和原账号相同'); return; }
+
+  var res = await dbClient.rpc('admin_change_account', {
+    p_admin_phone: currentPhone,
+    p_admin_password: adminPass,
+    p_old_phone: targetPhone,
+    p_new_phone: newPhone
+  });
+  if(res.error){ alertModal('代改账号名失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '代改账号名失败');
+    return;
+  }
+
+  adminUserFilter = newPhone;
+  await loadAll();
+  updateAdminBarUI();
+  showToast('账号 ' + targetPhone + ' 已改名为：' + newPhone);
+}
+
+async function showChangeAccount(){
+  if(!isAdmin){ showToast('仅管理员可修改账号名'); return; }
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+
+  // 管理员在“看他人/全员”并选中具体账号 → 代改他人
+  if(adminViewMode === 'all' && adminUserFilter !== 'all'){
+    return await adminChangeOtherAccount(adminUserFilter);
+  }
+
+  // 管理员在“看自己”视图 → 改自己（原逻辑）
   var pass = await promptModal('请输入当前密码验证身份：', 'password');
   if(pass === null) return;
   var newPhone = await promptModal('请输入新的登录账号名：', 'text');
@@ -1788,9 +1841,15 @@ function render(){
     payBody.appendChild(tr);
   });
 
-  var currentYear = String(new Date().getFullYear());
-  var yearStart = currentYear + '-01-01';
-  var yearEnd = currentYear + '-12-24';
+  // 全年油耗周期：上年12月25日 ～ 今年12月24日（12个月结周期为一年度）
+  var nowD = new Date();
+  var ny = nowD.getFullYear(), nm = nowD.getMonth() + 1, nd = nowD.getDate();
+  var yearEndYear = ny;
+  if(nm === 12 && nd >= 25) yearEndYear = ny + 1;
+  var yearStart = (yearEndYear - 1) + '-12-25';
+  var yearEnd = yearEndYear + '-12-24';
+  var yearStartText = (yearEndYear - 1) + '年12月25日';
+  var yearEndText = yearEndYear + '年12月24日';
   var yearStd = 0, yearActual = 0;
 
   allWork.forEach(function(r){
@@ -1810,7 +1869,7 @@ function render(){
   document.getElementById('totalBox').innerHTML =
      '<b>应发工资合计：' + totalGross.toFixed(2) + ' 元</b>　' +
      '<b style="color:#d9363e">实发工资合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
-     '全年标准油耗（' + currentYear + '年1月1日～12月24日）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
+     '全年标准油耗（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
      '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
      '全年（标准-实际）：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖/加班费按手动录入金额计入。</div>';
