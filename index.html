@@ -554,19 +554,20 @@ var lastDriver = '';
 var lastFrom = '逸盛';
 var lastTo = '高新';
 
-function getGreetingText(){
+ function getGreetingText(){
   var name = (lastDriver || '').trim();
-  var acc = (currentPhone || '').trim();
-  if(name && acc && name !== acc){
-    return '你好，' + name + '（账号：' + acc + '）';
-  }
-  return '你好，' + (name || acc || '');
+  return '你好，' + (name || currentPhone || '');
 }
 
 function updateTopGreeting(){
   var el = document.getElementById('currentUserText');
   if(!el) return;
-  el.textContent = getGreetingText() + (isAdmin ? '（管理员）' : '');
+  var name = (lastDriver || '').trim();
+  var acc = (currentPhone || '').trim();
+  var text = (name && acc && name !== acc)
+    ? ('你好，' + name + '（账号：' + acc + '）')
+    : ('你好，' + (name || acc || ''));
+  el.textContent = text + (isAdmin ? '（管理员）' : '');
 }
 
 function switchSubTab(tab){
