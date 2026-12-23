@@ -747,22 +747,47 @@ function closeLoginLog(){
   document.getElementById('logBox').style.display='none';
 }
 async function loadLoginLog(){
-  var body=document.querySelector('#loginLogTable tbody');
-  var tip=document.getElementById('logTip');
-  if(!body||!tip) return;
-  body.innerHTML=''; tip.textContent='加载中...';
-  try{
-    var res=await dbClient.rpc('get_login_log');
-    if(res.error){ tip.textContent='读取失败：'+res.error.message; return; }
-    if(!res.data||res.data.length===0){ tip.textContent='暂无记录'; return; }
-    tip.textContent='';
-    res.data.forEach(function(row){
-      var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+(row.owner_phone||'-')+'</td><td>'+(row.op_time_text||'-')+'</td><td>'+(row.note||'-')+'</td>';
+  const body = document.querySelector("#loginLogTable tbody");
+  const tip = document.getElementById("logTip");
+  if (!body || !tip) return;
+
+  body.innerHTML = "";
+  tip.textContent = "加载中...";
+  try {
+    //直接读原始表，不用rpc
+    const {data,error} = await dbClient.from("operation_log")
+      .select("owner_phone,op_time,note")
+      .order("op_time",{ascending:false});
+
+    if(error){
+      tip.textContent = "读取失败："+error.message;
+      return;
+    }
+    if(!data || data.length===0){
+      tip.textContent = "暂无记录";
+      return;
+    }
+    tip.textContent = "";
+
+    data.forEach(row=>{
+      // row.op_time 是SDK解析出来的Date对象
+      const d = new Date(row.op_time);
+      // 转成东八区北京时间字符串，固定格式 YYYY‑MM‑DD HH:mm:ss
+      const bjTime = new Intl.DateTimeFormat("zh‑CN",{
+        year:"numeric",month:"2‑digit",day:"2‑digit",
+        hour:"2‑digit",minute:"2‑digit",second:"2‑digit",
+        timeZone:"Asia/Shanghai"
+      }).format(d);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${row.owner_phone||"-"}</td><td>${bjTime}</td><td>${row.note||"-"}</td>`;
       body.appendChild(tr);
     });
-  }catch(e){ tip.textContent='读取异常：'+(e&&e.message?e.message:e); }
+  }catch(e){
+    tip.textContent = "读取异常："+(e?.message||"");
+  }
 }
+
 function switchAdminView(mode){
   if(!isAdmin) return;
   adminViewMode = mode;
