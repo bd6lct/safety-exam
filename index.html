@@ -178,8 +178,8 @@
         <div><label>日期</label><input type="date" id="date"></div>
         <div><label>罐体</label>
           <select id="tank" onchange="confirmTankChange(this)">
-            <option value="39">39方（小罐）</option>
-            <option value="45">45方（大罐）</option>
+            <option value="39">39方（罐）</option>
+            <option value="45">45方（罐）</option>
           </select>
         </div>
       </div>
@@ -1893,7 +1893,7 @@ function render(){
      '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
      '全年标准给油（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
      '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
-     '全年（标准-实际）：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
+     '全年累计节油：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖/加班费按手动录入金额计入。</div>';
 }
 
