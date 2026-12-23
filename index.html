@@ -126,7 +126,7 @@
   </div>
   <div id="panelLogin" class="login-panel active">
     <label>账号</label>
-    <input type="text" id="loginPhone" placeholder="请输入账号">
+    <input type="text" id="loginPhone" placeholder="请输入数字账号" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
     <label>密码</label>
     <input type="password" id="loginPassword" placeholder="请输入密码">
     <div class="remember-row">
@@ -139,7 +139,7 @@
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
-    <input type="text" id="regPhone" placeholder="请输入账号">
+    <input type="text" id="regPhone" placeholder="请输入数字账号" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
     <label>密码</label>
     <input type="password" id="regPassword" placeholder="请输入密码">
     <button onclick="doRegister()" id="regSubmitBtn">注册</button>
@@ -153,7 +153,6 @@
     <div class="top-bar-btns">
       <button class="gray" onclick="doLogout()">退出登录</button>
       <button id="refreshCloudBtn" onclick="manualRefreshCloud()">刷新云端数据</button>
-      <button id="changeAccountBtn" class="hidden" onclick="showChangeAccount()">修改账号名</button>
       <button onclick="showChangePass()">修改密码</button>
       <button id="loginLogBtn" class="hidden" onclick="showLoginLog()">登录日志</button>
     </div>
@@ -762,13 +761,6 @@ function confirmDriverChange(inp){
 
 function updateAdminBarUI(){
   var bar = document.getElementById('adminViewBar');
-  var changeAccBtn = document.getElementById('changeAccountBtn');
-  if(changeAccBtn){
-    changeAccBtn.classList.toggle('hidden', !isAdmin);
-    if(isAdmin){
-      changeAccBtn.textContent = (adminViewMode === 'all' && adminUserFilter !== 'all') ? '代改所选账号名' : '修改账号名';
-    }
-  }
   var logBtn = document.getElementById('loginLogBtn');
   if(logBtn) logBtn.classList.toggle('hidden', !isAdmin);
   if(!isAdmin){
@@ -877,6 +869,7 @@ async function doLogin(){
   var pass = document.getElementById('loginPassword').value.trim();
   var remember = document.getElementById('rememberMe').checked;
   if(!phone || !pass){ showToast('请输入账号和密码'); return; }
+  if(!/^[0-9]+$/.test(phone)){ showToast('账号只能输入数字，不允许字母、中文或符号'); return; }
 
   loggingIn = true;
   var btn = document.getElementById('loginSubmitBtn');
@@ -947,6 +940,7 @@ async function doRegister(){
   var phone = document.getElementById('regPhone').value.trim();
   var pass = document.getElementById('regPassword').value.trim();
   if(!phone || !pass){ showToast('请填写账号和密码'); return; }
+  if(!/^[0-9]+$/.test(phone)){ showToast('账号只能输入数字，不允许字母、中文或符号'); return; }
 
   registering = true;
   var btn = document.getElementById('regSubmitBtn');
@@ -1014,85 +1008,6 @@ async function showChangePass(){
   }
   showToast('密码修改成功');
 }
-
-async function adminChangeOtherAccount(targetPhone){
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
-  if(adminPass === null) return;
-  var newPhone = await promptModal('请输入账号 ' + targetPhone + ' 的新账号名：', 'text');
-  if(newPhone === null) return;
-  adminPass = adminPass.trim();
-  newPhone = newPhone.trim();
-  if(!adminPass || !newPhone){ showToast('管理员密码和新账号名都要填'); return; }
-  if(newPhone === targetPhone){ showToast('新账号名和原账号相同'); return; }
-
-  var res = await dbClient.rpc('admin_change_account', {
-    p_admin_phone: currentPhone,
-    p_admin_password: adminPass,
-    p_old_phone: targetPhone,
-    p_new_phone: newPhone
-  });
-  if(res.error){ alertModal('代改账号名失败：' + res.error.message); return; }
-  var data = res.data;
-  var row = Array.isArray(data) ? data[0] : data;
-  if(row && (row.success === false || row.ok === false)){
-    alertModal(row.msg || row.message || '代改账号名失败');
-    return;
-  }
-
-  adminUserFilter = newPhone;
-  await loadAll();
-  updateAdminBarUI();
-  showToast('账号 ' + targetPhone + ' 已改名为：' + newPhone);
-}
-
-async function showChangeAccount(){
-  if(!isAdmin){ showToast('仅管理员可修改账号名'); return; }
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-
-  if(adminViewMode === 'all' && adminUserFilter !== 'all'){
-    return await adminChangeOtherAccount(adminUserFilter);
-  }
-
-  var pass = await promptModal('请输入当前密码验证身份：', 'password');
-  if(pass === null) return;
-  var newPhone = await promptModal('请输入新的登录账号名：', 'text');
-  if(newPhone === null) return;
-  pass = pass.trim();
-  newPhone = newPhone.trim();
-  if(!pass || !newPhone){ showToast('密码和新账号名都要填'); return; }
-  if(newPhone === currentPhone){ showToast('新账号名和原账号相同'); return; }
-
-  var res = await dbClient.rpc('change_account', {
-    p_old_phone: currentPhone,
-    p_password: pass,
-    p_new_phone: newPhone
-  });
-  if(res.error){ alertModal('修改账号名失败：' + res.error.message); return; }
-  var data = res.data;
-  var row = Array.isArray(data) ? data[0] : data;
-  if(row && (row.success === false || row.ok === false)){
-    alertModal(row.msg || row.message || '修改账号名失败');
-    return;
-  }
-
-  var oldPhone = currentPhone;
-  var bases = ['hengyi_last_tank','hengyi_last_plate','hengyi_last_driver','hengyi_last_from','hengyi_last_to'];
-  bases.forEach(function(b){
-    var v = localStorage.getItem(b + '_' + oldPhone);
-    if(v !== null){
-      localStorage.setItem(b + '_' + newPhone, v);
-      localStorage.removeItem(b + '_' + oldPhone);
-    }
-  });
-
-  currentPhone = newPhone;
-  localStorage.setItem(AUTH_KEY, currentPhone);
-  updateTopGreeting();
-  await loadAll();
-  showToast('账号名已修改为：' + currentPhone);
-}
-
 async function showAdminResetPassword(){
   if(!isAdmin){ showToast('仅管理员可操作'); return; }
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
