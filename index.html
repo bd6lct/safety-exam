@@ -106,6 +106,18 @@
   </div>
 </div>
 
+<!-- 登录日志弹窗（仅管理员可见） -->
+<div id="logMask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;"></div>
+<div id="logBox" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:10px;padding:18px;max-width:90vw;max-height:80vh;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:auto;">
+  <h3 style="margin:0 0 10px;">登录记录</h3>
+  <div id="logTip" class="hint" style="margin-bottom:8px;">加载中...</div>
+  <table id="loginLogTable">
+    <thead><tr><th>手机号</th><th>登录时间</th><th>备注</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <button class="gray" style="margin-top:10px;" onclick="closeLoginLog()">关闭</button>
+</div>
+
 <div id="loginBox">
   <h1>PTA吨工资及油耗统计</h1>
   <div class="login-tabs">
@@ -143,6 +155,7 @@
       <button id="refreshCloudBtn" onclick="manualRefreshCloud()">刷新云端数据</button>
       <button id="changeAccountBtn" class="hidden" onclick="showChangeAccount()">修改账号名</button>
       <button onclick="showChangePass()">修改密码</button>
+      <button id="loginLogBtn" class="hidden" onclick="showLoginLog()">登录日志</button>
     </div>
   </div>
 
@@ -756,6 +769,8 @@ function updateAdminBarUI(){
       changeAccBtn.textContent = (adminViewMode === 'all' && adminUserFilter !== 'all') ? '代改所选账号名' : '修改账号名';
     }
   }
+  var logBtn = document.getElementById('loginLogBtn');
+  if(logBtn) logBtn.classList.toggle('hidden', !isAdmin);
   if(!isAdmin){
     bar.classList.add('hidden');
     return;
@@ -777,6 +792,33 @@ function updateAdminBarUI(){
     sel.classList.remove('hidden');
     hint.textContent = '当前：管理员查看他人/全员数据';
   }
+}
+
+async function showLoginLog(){
+  document.getElementById('logMask').style.display='block';
+  document.getElementById('logBox').style.display='block';
+  await loadLoginLog();
+}
+function closeLoginLog(){
+  document.getElementById('logMask').style.display='none';
+  document.getElementById('logBox').style.display='none';
+}
+async function loadLoginLog(){
+  var body=document.querySelector('#loginLogTable tbody');
+  var tip=document.getElementById('logTip');
+  if(!body||!tip) return;
+  body.innerHTML=''; tip.textContent='加载中...';
+  try{
+    var res=await dbClient.from('operation_log').select('*').order('op_time',{ascending:false});
+    if(res.error){ tip.textContent='读取失败：'+res.error.message; return; }
+    if(!res.data||res.data.length===0){ tip.textContent='暂无记录'; return; }
+    tip.textContent='';
+    res.data.forEach(function(row){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(row.owner_phone||'-')+'</td><td>'+(row.op_time||'-')+'</td><td>'+(row.note||'-')+'</td>';
+      body.appendChild(tr);
+    });
+  }catch(e){ tip.textContent='读取异常：'+(e&&e.message?e.message:e); }
 }
 
 function switchAdminView(mode){
