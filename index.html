@@ -47,8 +47,14 @@
   .remember-row input{width:auto;height:auto;margin:0}
   .remember-row label{margin:0;height:auto;white-space:normal}
 
-  .admin-bar{background:#f0f7ff;border:1px solid #91caff;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .admin-bar button{margin:0;padding:6px 12px;font-size:13px}
+  /* 顶部按钮栏：名字在上，4个按钮同一排横着 */
+  .top-bar{display:flex;flex-direction:column;gap:6px;margin:0 0 6px 0;font-size:14px}
+  .top-bar b{line-height:1.4;white-space:normal;word-break:break-all}
+  .top-bar-btns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;box-sizing:border-box}
+  .top-bar-btns button{flex:1 1 0;width:0;min-width:0;margin:0 !important;padding:7px 3px;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .admin-bar{background:#f0f7ff;border:1px solid #91caff;border-radius:10px;padding:8px 12px;margin:0 0 10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .admin-bar button{margin:0;padding:6px 10px;font-size:12px}
   .admin-bar select{width:auto;min-width:150px;height:32px;padding:4px 8px;font-size:13px;margin:0}
 
   #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%;text-align:center}
@@ -64,7 +70,7 @@
   #modalActions button{margin:0;flex:1;min-width:80px}
 
   /* 登录欢迎弹窗美化 */
-  #welcomeCard{position:fixed;left:50%;top:38%;transform:translate(-50%,-42%) scale(.88);opacity:0;pointer-events:none;z-index:9997;min-width:260px;max-width:86vw;background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 100%);border:1px solid rgba(22,119,255,.18);border-radius:20px;padding:20px 30px 22px;box-shadow:0 18px 45px rgba(22,119,255,.18),0 4px 14px rgba(0,0,0,.06);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.3,1.15);overflow:hidden;text-align:center}
+  #welcomeCard{position:fixed;left:50%;top:38%;transform:translate(-50%,-42%) scale(.88);opacity:0;pointer-events:none;z-index:9997;min-width:240px;max-width:86vw;box-sizing:border-box;background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 100%);border:1px solid rgba(22,119,255,.18);border-radius:20px;padding:20px 28px 22px;box-shadow:0 18px 45px rgba(22,119,255,.18),0 4px 14px rgba(0,0,0,.06);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.3,1.15);overflow:hidden;text-align:center}
   #welcomeCard.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .welcome-icon{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#1677ff,#69b1ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,119,255,.32);font-size:22px}
   .welcome-text{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:.5px;line-height:1.4}
@@ -130,12 +136,14 @@
 </div>
 
 <div id="appArea" class="hidden">
-  <div style="margin-bottom:10px;font-size:14px;">
+  <div class="top-bar">
     <b id="currentUserText"></b>
-    <button class="gray" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="doLogout()">退出登录</button>
-    <button id="refreshCloudBtn" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="manualRefreshCloud()">刷新云端数据</button>
-    <button id="changeAccountBtn" class="hidden" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangeAccount()">修改账号名</button>
-    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangePass()">修改密码</button>
+    <div class="top-bar-btns">
+      <button class="gray" onclick="doLogout()">退出登录</button>
+      <button id="refreshCloudBtn" onclick="manualRefreshCloud()">刷新云端数据</button>
+      <button id="changeAccountBtn" class="hidden" onclick="showChangeAccount()">修改账号名</button>
+      <button onclick="showChangePass()">修改密码</button>
+    </div>
   </div>
 
   <div id="adminViewBar" class="admin-bar hidden">
@@ -1885,7 +1893,7 @@ function render(){
      '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
      '全年标准给油（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
      '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
-     '全年实际节油：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
+     '全年（标准-实际）：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖/加班费按手动录入金额计入。</div>';
 }
 
