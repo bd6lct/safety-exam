@@ -809,45 +809,17 @@ async function loadLoginLog(){
   if(!body||!tip) return;
   body.innerHTML=''; tip.textContent='加载中...';
   try{
-    //直接读原始表，不走rpc
-    const {data,error}=await dbClient.from('operation_log')
-      .select('owner_phone,op_time,note')
-      .order('op_time',{ascending:false});
-
-    if(error){
-      tip.textContent='读取失败：'+error.message;
-      return;
-    }
-    if(!data||data.length===0){
-      tip.textContent='暂无记录';
-      return;
-    }
+    var res=await dbClient.from('operation_log').select('*').order('op_time',{ascending:false});
+    if(res.error){ tip.textContent='读取失败：'+res.error.message; return; }
+    if(!res.data||res.data.length===0){ tip.textContent='暂无记录'; return; }
     tip.textContent='';
-
-    data.forEach(row=>{
-      // row.op_time 已经被SDK转为Date对象
-      const dt = row.op_time;
-      // 强制东八区北京时间，浏览器标准API，不受设备本地时区影响
-      const fmt = new Intl.DateTimeFormat('zh‑CN',{
-        year:'numeric',
-        month:'2‑digit',
-        day:'2‑digit',
-        hour:'2‑digit',
-        minute:'2‑digit',
-        second:'2‑digit',
-        timeZone:'Asia/Shanghai'
-      });
-      const showTime = fmt.format(dt);
-
+    res.data.forEach(function(row){
       var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+(row.owner_phone||'-')+'</td><td>'+showTime+'</td><td>'+(row.note||'-')+'</td>';
+      tr.innerHTML='<td>'+(row.owner_phone||'-')+'</td><td>'+(row.op_time||'-')+'</td><td>'+(row.note||'-')+'</td>';
       body.appendChild(tr);
     });
-  }catch(e){
-    tip.textContent='读取异常：'+(e&&e.message?e.message:e);
-  }
+  }catch(e){ tip.textContent='读取异常：'+(e&&e.message?e.message:e); }
 }
-
 
 function switchAdminView(mode){
   if(!isAdmin) return;
