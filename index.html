@@ -556,7 +556,11 @@ var lastTo = '高新';
 
 function getGreetingText(){
   var name = (lastDriver || '').trim();
-  return '你好，' + (name || currentPhone || '');
+  var acc = (currentPhone || '').trim();
+  if(name && acc && name !== acc){
+    return '你好，' + name + '（账号：' + acc + '）';
+  }
+  return '你好，' + (name || acc || '');
 }
 
 function updateTopGreeting(){
