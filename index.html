@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PTA吨工资及油耗统计</title>
+<title>PTA吨工资及油耗统计</
+                    
+   /* 登录欢迎弹窗美化 */
+#welcomeCard{position:fixed;left:50%;top:38%;transform:translate(-50%,-42%) scale(.88);opacity:0;pointer-events:none;z-index:9997;min-width:260px;max-width:86vw;background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 100%);border:1px solid rgba(22,119,255,.18);border-radius:20px;padding:20px 30px 22px;box-shadow:0 18px 45px rgba(22,119,255,.18),0 4px 14px rgba(0,0,0,.06);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.3,1.15);overflow:hidden;text-align:center}
+#welcomeCard.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.welcome-icon{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#1677ff,#69b1ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,119,255,.32);font-size:22px}
+.welcome-text{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:.5px;line-height:1.4}
+.welcome-sub{font-size:13px;color:#6b7280;margin-top:4px}
+.welcome-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#1677ff,#69b1ff);transform-origin:left}
+@keyframes welcomeShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  
 <style>
   body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:12px;background:#f5f6f8;color:#222}
   .top-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;background:#fff;padding:8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:50}
@@ -73,6 +83,12 @@
 <body>
 
 <div id="toast"></div>
+  <div id="welcomeCard">
+  <div class="welcome-icon">👋</div>
+  <div class="welcome-text" id="welcomeText"></div>
+  <div class="welcome-sub">登录成功 · 欢迎回来</div>
+  <div class="welcome-bar" id="welcomeBar"></div>
+</div>
 
 <div id="modalMask"></div>
 <div id="modalBox">
@@ -492,25 +508,20 @@ document.getElementById('modalMask').onclick = function(){ closeModal(null); };
 function showAutoPopup(msg, ms){
   if(modalResolve) return;
   if(autoPopupTimer){ clearTimeout(autoPopupTimer); autoPopupTimer = null; }
-  document.getElementById('modalMsg').textContent = msg || '';
-  var inp = document.getElementById('modalInput');
-  inp.style.display = 'none';
-  inp.value = '';
-  var cancelBtn = document.getElementById('modalCancel');
-  cancelBtn.style.display = 'none';
-  var okBtn = document.getElementById('modalOk');
-  okBtn.style.display = 'none';
-  document.getElementById('modalMask').classList.add('show');
-  document.getElementById('modalBox').classList.add('show');
+  var card = document.getElementById('welcomeCard');
+  var textEl = document.getElementById('welcomeText');
+  var barEl = document.getElementById('welcomeBar');
+  if(!card || !textEl) return;
+  var dur = ms || 1500;
+  textEl.textContent = msg || '';
+  barEl.style.animation = 'none';
+  void barEl.offsetWidth;
+  barEl.style.animation = 'welcomeShrink ' + dur + 'ms linear forwards';
+  card.classList.add('show');
   autoPopupTimer = setTimeout(function(){
-    if(!modalResolve){
-      document.getElementById('modalMask').classList.remove('show');
-      document.getElementById('modalBox').classList.remove('show');
-      cancelBtn.style.display = '';
-      okBtn.style.display = '';
-    }
+    card.classList.remove('show');
     autoPopupTimer = null;
-  }, ms || 1500);
+  }, dur);
 }
 
 function confirmModal(msg){
