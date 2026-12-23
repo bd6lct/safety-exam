@@ -3,17 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PTA吨工资及油耗统计</
-                    
-   /* 登录欢迎弹窗美化 */
-#welcomeCard{position:fixed;left:50%;top:38%;transform:translate(-50%,-42%) scale(.88);opacity:0;pointer-events:none;z-index:9997;min-width:260px;max-width:86vw;background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 100%);border:1px solid rgba(22,119,255,.18);border-radius:20px;padding:20px 30px 22px;box-shadow:0 18px 45px rgba(22,119,255,.18),0 4px 14px rgba(0,0,0,.06);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.3,1.15);overflow:hidden;text-align:center}
-#welcomeCard.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.welcome-icon{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#1677ff,#69b1ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,119,255,.32);font-size:22px}
-.welcome-text{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:.5px;line-height:1.4}
-.welcome-sub{font-size:13px;color:#6b7280;margin-top:4px}
-.welcome-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#1677ff,#69b1ff);transform-origin:left}
-@keyframes welcomeShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-  
+<title>PTA吨工资及油耗统计</title>
 <style>
   body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:12px;background:#f5f6f8;color:#222}
   .top-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;background:#fff;padding:8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:50}
@@ -73,6 +63,15 @@
   #modalActions{display:flex;gap:10px;justify-content:center}
   #modalActions button{margin:0;flex:1;min-width:80px}
 
+  /* 登录欢迎弹窗美化 */
+  #welcomeCard{position:fixed;left:50%;top:38%;transform:translate(-50%,-42%) scale(.88);opacity:0;pointer-events:none;z-index:9997;min-width:260px;max-width:86vw;background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 100%);border:1px solid rgba(22,119,255,.18);border-radius:20px;padding:20px 30px 22px;box-shadow:0 18px 45px rgba(22,119,255,.18),0 4px 14px rgba(0,0,0,.06);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.3,1.15);overflow:hidden;text-align:center}
+  #welcomeCard.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .welcome-icon{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#1677ff,#69b1ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,119,255,.32);font-size:22px}
+  .welcome-text{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:.5px;line-height:1.4}
+  .welcome-sub{font-size:13px;color:#6b7280;margin-top:4px}
+  .welcome-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#1677ff,#69b1ff);transform-origin:left}
+  @keyframes welcomeShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
   @media (max-width:600px){
     .row-4{grid-template-columns:repeat(2,minmax(0,1fr))}
     .row-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -83,7 +82,8 @@
 <body>
 
 <div id="toast"></div>
-  <div id="welcomeCard">
+
+<div id="welcomeCard">
   <div class="welcome-icon">👋</div>
   <div class="welcome-text" id="welcomeText"></div>
   <div class="welcome-sub">登录成功 · 欢迎回来</div>
@@ -565,7 +565,7 @@ var lastDriver = '';
 var lastFrom = '逸盛';
 var lastTo = '高新';
 
- function getGreetingText(){
+function getGreetingText(){
   var name = (lastDriver || '').trim();
   return '你好，' + (name || currentPhone || '');
 }
@@ -1000,12 +1000,10 @@ async function showChangeAccount(){
   if(!isAdmin){ showToast('仅管理员可修改账号名'); return; }
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
 
-  // 管理员在“看他人/全员”并选中具体账号 → 代改他人
   if(adminViewMode === 'all' && adminUserFilter !== 'all'){
     return await adminChangeOtherAccount(adminUserFilter);
   }
 
-  // 管理员在“看自己”视图 → 改自己（原逻辑）
   var pass = await promptModal('请输入当前密码验证身份：', 'password');
   if(pass === null) return;
   var newPhone = await promptModal('请输入新的登录账号名：', 'text');
