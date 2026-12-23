@@ -109,15 +109,13 @@
 <!-- 登录日志弹窗（仅管理员可见） -->
 <div id="logMask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;"></div>
 <div id="logBox" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:10px;padding:18px;max-width:90vw;max-height:80vh;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:auto;">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;">
-    <h3 style="margin:0;">登录记录</h3>
-    <button class="gray" style="margin:0;padding:8px 14px;font-size:14px;" onclick="closeLoginLog()">返回</button>
-  </div>
+  <h3 style="margin:0 0 10px;">登录记录</h3>
   <div id="logTip" class="hint" style="margin-bottom:8px;">加载中...</div>
   <table id="loginLogTable">
     <thead><tr><th>手机号</th><th>登录时间</th><th>备注</th></tr></thead>
     <tbody></tbody>
   </table>
+  <button class="gray" style="margin-top:10px;" onclick="closeLoginLog()">关闭</button>
 </div>
 
 <div id="loginBox">
@@ -128,7 +126,7 @@
   </div>
   <div id="panelLogin" class="login-panel active">
     <label>账号</label>
-    <input type="text" id="loginPhone" placeholder="请输入数字账号" inputmode="numeric">
+    <input type="text" id="loginPhone" placeholder="请输入账号">
     <label>密码</label>
     <input type="password" id="loginPassword" placeholder="请输入密码">
     <div class="remember-row">
@@ -141,7 +139,7 @@
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
-    <input type="text" id="regPhone" placeholder="请输入数字账号" inputmode="numeric">
+    <input type="text" id="regPhone" placeholder="请输入账号">
     <label>密码</label>
     <input type="password" id="regPassword" placeholder="请输入密码">
     <button onclick="doRegister()" id="regSubmitBtn">注册</button>
@@ -155,6 +153,7 @@
     <div class="top-bar-btns">
       <button class="gray" onclick="doLogout()">退出登录</button>
       <button id="refreshCloudBtn" onclick="manualRefreshCloud()">刷新云端数据</button>
+      <button id="changeAccountBtn" class="hidden" onclick="showChangeAccount()">修改账号名</button>
       <button onclick="showChangePass()">修改密码</button>
       <button id="loginLogBtn" class="hidden" onclick="showLoginLog()">登录日志</button>
     </div>
@@ -763,6 +762,13 @@ function confirmDriverChange(inp){
 
 function updateAdminBarUI(){
   var bar = document.getElementById('adminViewBar');
+  var changeAccBtn = document.getElementById('changeAccountBtn');
+  if(changeAccBtn){
+    changeAccBtn.classList.toggle('hidden', !isAdmin);
+    if(isAdmin){
+      changeAccBtn.textContent = (adminViewMode === 'all' && adminUserFilter !== 'all') ? '代改所选账号名' : '修改账号名';
+    }
+  }
   var logBtn = document.getElementById('loginLogBtn');
   if(logBtn) logBtn.classList.toggle('hidden', !isAdmin);
   if(!isAdmin){
@@ -871,7 +877,6 @@ async function doLogin(){
   var pass = document.getElementById('loginPassword').value.trim();
   var remember = document.getElementById('rememberMe').checked;
   if(!phone || !pass){ showToast('请输入账号和密码'); return; }
-  if(!/^[0-9]+$/.test(phone)){ showToast('账号只能输入数字，不允许字母、中文或符号'); return; }
 
   loggingIn = true;
   var btn = document.getElementById('loginSubmitBtn');
@@ -942,7 +947,6 @@ async function doRegister(){
   var phone = document.getElementById('regPhone').value.trim();
   var pass = document.getElementById('regPassword').value.trim();
   if(!phone || !pass){ showToast('请填写账号和密码'); return; }
-  if(!/^[0-9]+$/.test(phone)){ showToast('账号只能输入数字，不允许字母、中文或符号'); return; }
 
   registering = true;
   var btn = document.getElementById('regSubmitBtn');
@@ -1010,6 +1014,85 @@ async function showChangePass(){
   }
   showToast('密码修改成功');
 }
+
+async function adminChangeOtherAccount(targetPhone){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+  if(adminPass === null) return;
+  var newPhone = await promptModal('请输入账号 ' + targetPhone + ' 的新账号名：', 'text');
+  if(newPhone === null) return;
+  adminPass = adminPass.trim();
+  newPhone = newPhone.trim();
+  if(!adminPass || !newPhone){ showToast('管理员密码和新账号名都要填'); return; }
+  if(newPhone === targetPhone){ showToast('新账号名和原账号相同'); return; }
+
+  var res = await dbClient.rpc('admin_change_account', {
+    p_admin_phone: currentPhone,
+    p_admin_password: adminPass,
+    p_old_phone: targetPhone,
+    p_new_phone: newPhone
+  });
+  if(res.error){ alertModal('代改账号名失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '代改账号名失败');
+    return;
+  }
+
+  adminUserFilter = newPhone;
+  await loadAll();
+  updateAdminBarUI();
+  showToast('账号 ' + targetPhone + ' 已改名为：' + newPhone);
+}
+
+async function showChangeAccount(){
+  if(!isAdmin){ showToast('仅管理员可修改账号名'); return; }
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+
+  if(adminViewMode === 'all' && adminUserFilter !== 'all'){
+    return await adminChangeOtherAccount(adminUserFilter);
+  }
+
+  var pass = await promptModal('请输入当前密码验证身份：', 'password');
+  if(pass === null) return;
+  var newPhone = await promptModal('请输入新的登录账号名：', 'text');
+  if(newPhone === null) return;
+  pass = pass.trim();
+  newPhone = newPhone.trim();
+  if(!pass || !newPhone){ showToast('密码和新账号名都要填'); return; }
+  if(newPhone === currentPhone){ showToast('新账号名和原账号相同'); return; }
+
+  var res = await dbClient.rpc('change_account', {
+    p_old_phone: currentPhone,
+    p_password: pass,
+    p_new_phone: newPhone
+  });
+  if(res.error){ alertModal('修改账号名失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '修改账号名失败');
+    return;
+  }
+
+  var oldPhone = currentPhone;
+  var bases = ['hengyi_last_tank','hengyi_last_plate','hengyi_last_driver','hengyi_last_from','hengyi_last_to'];
+  bases.forEach(function(b){
+    var v = localStorage.getItem(b + '_' + oldPhone);
+    if(v !== null){
+      localStorage.setItem(b + '_' + newPhone, v);
+      localStorage.removeItem(b + '_' + oldPhone);
+    }
+  });
+
+  currentPhone = newPhone;
+  localStorage.setItem(AUTH_KEY, currentPhone);
+  updateTopGreeting();
+  await loadAll();
+  showToast('账号名已修改为：' + currentPhone);
+}
+
 async function showAdminResetPassword(){
   if(!isAdmin){ showToast('仅管理员可操作'); return; }
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
@@ -1145,6 +1228,11 @@ async function loadAll(){
     var oq = dbClient.from('overtime_records').select('*').order('date', {ascending:true});
 
     var viewAll = isAdmin && adminViewMode === 'all';
+    if(!viewAll){
+      wq = wq.eq('owner_phone', currentPhone);
+      fq = fq.eq('owner_phone', currentPhone);
+      oq = oq.eq('owner_phone', currentPhone);
+    }
 
     var res = await Promise.all([wq, fq, oq]);
     var w = res[0], f = res[1], o = res[2];
@@ -1152,7 +1240,7 @@ async function loadAll(){
     if(f.error) console.error(f.error);
     if(o.error) console.error(o.error);
 
-    var rawWork = (w.data || []).map(function(x){
+    workData = (w.data || []).map(function(x){
       return {
         id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
         plate: x.plate, driver: x.driver, trips: 1,
@@ -1160,23 +1248,12 @@ async function loadAll(){
         ownerPhone: x.owner_phone || ''
       };
     });
-    var rawFuel = (f.data || []).map(function(x){
+    fuelData = (f.data || []).map(function(x){
       return { id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '', ownerPhone: x.owner_phone || '' };
     });
-    var rawOvertime = (o.data || []).map(function(x){
+    overtimeData = (o.data || []).map(function(x){
       return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '' };
     });
-
-    // 前端按账号过滤：普通用户只看自己；管理员“管理全部”保留完整数据
-    if(viewAll){
-      workData = rawWork;
-      fuelData = rawFuel;
-      overtimeData = rawOvertime;
-    }else{
-      workData = rawWork.filter(function(r){ return r.ownerPhone === currentPhone; });
-      fuelData = rawFuel.filter(function(r){ return r.ownerPhone === currentPhone; });
-      overtimeData = rawOvertime.filter(function(r){ return r.ownerPhone === currentPhone; });
-    }
 
     if(viewAll){
       populateAdminUserSelect();
