@@ -124,8 +124,8 @@
 
   <div id="adminViewBar" class="admin-bar hidden">
     <span style="font-size:13px;color:#1677ff;font-weight:600;">管理员视图：</span>
-    <button class="green" id="adminSelfBtn" onclick="switchAdminView('self')">看自己</button>
-    <button class="orange" id="adminAllBtn" onclick="switchAdminView('all')">看他人/全员</button>
+    <button class="green" id="adminSelfBtn" onclick="switchAdminView('self')">本账号</button>
+    <button class="orange" id="adminAllBtn" onclick="switchAdminView('all')">管理全部账号</button>
     <select id="adminUserSelect" class="hidden" onchange="changeAdminUserFilter(this.value)">
       <option value="all">全部人员</option>
     </select>
@@ -746,7 +746,7 @@ function updateAdminBarUI(){
     selfBtn.className = 'green';
     allBtn.className = 'orange';
     sel.classList.add('hidden');
-    hint.textContent = '当前：仅看自己（' + currentPhone + '）';
+    hint.textContent = '当前：仅本账号（' + currentPhone + '）';
   }else{
     selfBtn.className = 'gray';
     allBtn.className = 'orange';
@@ -784,7 +784,7 @@ function populateAdminUserSelect(){
   list.forEach(function(p){
     var opt = document.createElement('option');
     opt.value = p;
-    opt.textContent = p + (p === currentPhone ? '（我自己）' : '');
+    opt.textContent = p + (p === currentPhone ? '（本账号）' : '');
     sel.appendChild(opt);
   });
   if(adminUserFilter !== 'all' && !owners[adminUserFilter]){
@@ -1033,7 +1033,7 @@ async function showAdminResetPassword(){
   if(!isAdmin){ showToast('仅管理员可操作'); return; }
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   if(adminViewMode !== 'all'){
-    alertModal('请先点“看他人/全员”，再在下拉框选择要重置密码的账号');
+    alertModal('请先点“管理全部”，再在下拉框选择要重置密码的账号');
     return;
   }
   var targetPhone = adminUserFilter;
@@ -1867,9 +1867,9 @@ function render(){
   var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
 
   document.getElementById('totalBox').innerHTML =
-     '<b>应发工资合计：' + totalGross.toFixed(2) + ' 元</b>　' +
-     '<b style="color:#d9363e">实发工资合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
-     '全年标准油耗（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
+     '<b>应发合计：' + totalGross.toFixed(2) + ' 元</b>　' +
+     '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
+     '全年标准给油（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
      '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
      '全年（标准-实际）：<b class="' + yearDiffClass + '">' + yearDiff.toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；超趟奖/加班费按手动录入金额计入。</div>';
