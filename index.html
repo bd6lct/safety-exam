@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PTA吨工资及油耗统计</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:12px;background:#f5f6f8;color:#222}
   .top-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;background:#fff;padding:8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:50}
@@ -101,13 +100,12 @@
       <label for="rememberMe">记住账号和密码（下次自动登录）</label>
     </div>
     <button onclick="doLogin()" id="loginSubmitBtn">登录</button>
+    <button class="gray" onclick="showForgotPassword()">忘记密码？</button>
     <p class="hint">勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录。</p>
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
     <input type="text" id="regPhone" placeholder="请输入账号">
-    <label>姓名</label>
-    <input type="text" id="regName" placeholder="请输入姓名">
     <label>密码</label>
     <input type="password" id="regPassword" placeholder="请输入密码">
     <button onclick="doRegister()" id="regSubmitBtn">注册</button>
@@ -117,10 +115,11 @@
 
 <div id="appArea" class="hidden">
   <div style="margin-bottom:10px;font-size:14px;">
-    当前登录：<b id="currentUserText"></b>
+    <b id="currentUserText"></b>
     <button class="gray" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="doLogout()">退出登录</button>
-    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangePass()">修改密码</button>
     <button id="refreshCloudBtn" style="padding:6px 10px;font-size:13px;margin-top:0" onclick="manualRefreshCloud()">刷新云端数据</button>
+    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangeAccount()">修改账号名</button>
+    <button style="padding:6px 10px;font-size:13px;margin-top:0" onclick="showChangePass()">修改密码</button>
   </div>
 
   <div id="adminViewBar" class="admin-bar hidden">
@@ -130,6 +129,7 @@
     <select id="adminUserSelect" class="hidden" onchange="changeAdminUserFilter(this.value)">
       <option value="all">全部人员</option>
     </select>
+    <button class="red" onclick="showAdminResetPassword()">重置所选账号密码</button>
     <span id="adminViewHint" class="hint"></span>
   </div>
 
@@ -318,9 +318,9 @@
       <table>
         <thead><tr><th>罐体</th><th>月趟数</th><th>高新</th><th>聚合物</th><th>双兔</th><th>逸通</th><th>恒鸣</th></tr></thead>
         <tbody>
-          <tr><td rowspan="2">39方（罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
+          <tr><td rowspan="2">39方（小罐）</td><td>≥34趟</td><td>12.6</td><td>12.6</td><td>12.6</td><td>12.2</td><td>11.7</td></tr>
           <tr><td>&lt;34趟</td><td>11.4</td><td>11.4</td><td>11.4</td><td>11.0</td><td>10.5</td></tr>
-          <tr><td rowspan="2">45方（罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
+          <tr><td rowspan="2">45方（大罐）</td><td>≥34趟</td><td>12.0</td><td>12.0</td><td>12.0</td><td>11.6</td><td>11.2</td></tr>
           <tr><td>&lt;34趟</td><td>10.9</td><td>10.9</td><td>10.9</td><td>10.5</td><td>10.1</td></tr>
         </tbody>
       </table>
@@ -355,7 +355,60 @@
 <script>
 var SUPABASE_URL = 'https://vatborjfrgtkgrglmtee.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_gj4j_obFl0H1hM2dtc01jQ_llWcz-b0';
-var dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var dbClient = null;
+
+var SUPABASE_CDN_LIST = [
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  'https://unpkg.com/@supabase/supabase-js@2',
+  'https://cdn.bootcdn.net/ajax/libs/supabase-js/2.45.4/supabase.min.js',
+  'https://cdn.staticfile.net/supabase-js/2.45.4/supabase.min.js',
+  'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2',
+  'https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2'
+];
+
+function loadSupabaseScript(cb){
+  if(window.supabase && window.supabase.createClient){ cb(true); return; }
+  var idx = 0;
+  function tryNext(){
+    if(idx >= SUPABASE_CDN_LIST.length){ cb(false); return; }
+    var url = SUPABASE_CDN_LIST[idx++];
+    var s = document.createElement('script');
+    s.src = url;
+    s.async = true;
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true;
+      s.onload = s.onerror = null;
+      tryNext();
+    }, 3500);
+    s.onload = function(){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      if(window.supabase && window.supabase.createClient){
+        cb(true);
+      }else{
+        tryNext();
+      }
+    };
+    s.onerror = function(){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      tryNext();
+    };
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+
+function ensureDbClient(){
+  if(!dbClient && window.supabase && window.supabase.createClient){
+    dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return !!dbClient;
+}
 
 var AUTH_KEY = 'pta_auth_phone';
 var PASS_KEY = 'pta_auth_pass';
@@ -392,8 +445,11 @@ function showToast(msg, ms){
   }, ms || 1200);
 }
 
+var autoPopupTimer = null;
+
 var modalResolve = null;
 function showModal(opts){
+  if(autoPopupTimer){ clearTimeout(autoPopupTimer); autoPopupTimer = null; }
   return new Promise(function(resolve){
     modalResolve = resolve;
     document.getElementById('modalMsg').textContent = opts.msg || '';
@@ -429,6 +485,28 @@ document.getElementById('modalOk').onclick = function(){
 document.getElementById('modalCancel').onclick = function(){ closeModal(null); };
 document.getElementById('modalMask').onclick = function(){ closeModal(null); };
 
+function showAutoPopup(msg, ms){
+  if(modalResolve) return;
+  if(autoPopupTimer){ clearTimeout(autoPopupTimer); autoPopupTimer = null; }
+  document.getElementById('modalMsg').textContent = msg || '';
+  var inp = document.getElementById('modalInput');
+  inp.style.display = 'none';
+  inp.value = '';
+  var cancelBtn = document.getElementById('modalCancel');
+  cancelBtn.style.display = 'none';
+  document.getElementById('modalOk').textContent = '确定';
+  document.getElementById('modalMask').classList.add('show');
+  document.getElementById('modalBox').classList.add('show');
+  autoPopupTimer = setTimeout(function(){
+    if(!modalResolve){
+      document.getElementById('modalMask').classList.remove('show');
+      document.getElementById('modalBox').classList.remove('show');
+      cancelBtn.style.display = '';
+    }
+    autoPopupTimer = null;
+  }, ms || 1500);
+}
+
 function confirmModal(msg){
   return showModal({msg: msg, showCancel: true, okText:'确定', cancelText:'返回'});
 }
@@ -445,8 +523,8 @@ var currentPhone = savedPhone;
 var currentPass = savedRemember ? decodePwd(localStorage.getItem(PASS_KEY) || '') : '';
 var isAdmin = localStorage.getItem(IS_ADMIN_KEY) === '1';
 
-var adminViewMode = 'self'; // 'self' 看自己，'all' 看他人/全员
-var adminUserFilter = 'all'; // 'all' 或具体账号
+var adminViewMode = 'self';
+var adminUserFilter = 'all';
 
 var editingWorkId = null;
 var editingFuelId = null;
@@ -469,6 +547,17 @@ var lastPlate = '';
 var lastDriver = '';
 var lastFrom = '逸盛';
 var lastTo = '高新';
+
+function getGreetingText(){
+  var name = (lastDriver || '').trim();
+  return '你好，' + (name || currentPhone || '');
+}
+
+function updateTopGreeting(){
+  var el = document.getElementById('currentUserText');
+  if(!el) return;
+  el.textContent = getGreetingText() + (isAdmin ? '（管理员）' : '');
+}
 
 function switchSubTab(tab){
   var map = { work:'subWork', fuel:'subFuel', detail:'subDetail', ot:'subOt', sum:'subSum', help:'subHelp' };
@@ -503,6 +592,7 @@ function syncInputsFromPrefs(){
   document.getElementById('from').value = lastFrom || '逸盛';
   document.getElementById('to').value = lastTo || '高新';
   updateRememberedStyles();
+  updateTopGreeting();
 }
 
 function saveFrom(v){ lastFrom = v; if(currentPhone) localStorage.setItem(userKey('hengyi_last_from'), v); saveCloudPrefs(); }
@@ -510,6 +600,7 @@ function saveTo(v){ lastTo = v; if(currentPhone) localStorage.setItem(userKey('h
 
 async function saveCloudPrefs(){
   if(!currentPhone) return;
+  if(!ensureDbClient()) return;
   try{
     await dbClient.from('app_users').update({
       last_plate: lastPlate || '',
@@ -523,6 +614,7 @@ async function saveCloudPrefs(){
 
 async function loadCloudPrefs(){
   if(!currentPhone) return;
+  if(!ensureDbClient()) return;
   try{
     var res = await dbClient.from('app_users')
       .select('last_plate,last_driver,last_tank,last_from,last_to')
@@ -606,13 +698,21 @@ function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
   var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
-  if(!lastDriver){ lastDriver = newVal; if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal); saveCloudPrefs(); updateRememberedStyles(); return; }
+  if(!lastDriver){
+    lastDriver = newVal;
+    if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
+    saveCloudPrefs();
+    updateRememberedStyles();
+    updateTopGreeting();
+    return;
+  }
   confirmModal('确认把默认驾驶员从 “' + lastDriver + '” 改成 “' + newVal + '” 吗？').then(function(ok){
     if(!ok){ inp.value = lastDriver; return; }
     lastDriver = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
     saveCloudPrefs();
     updateRememberedStyles();
+    updateTopGreeting();
     showToast('默认驾驶员已改为：' + newVal);
   });
 }
@@ -682,7 +782,7 @@ function populateAdminUserSelect(){
 function enterAppAfterLogin(){
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
-  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
+  updateTopGreeting();
   adminViewMode = 'self';
   adminUserFilter = 'all';
   updateAdminBarUI();
@@ -692,6 +792,7 @@ function enterAppAfterLogin(){
 
 async function doLogin(){
   if(loggingIn) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var phone = document.getElementById('loginPhone').value.trim();
   var pass = document.getElementById('loginPassword').value.trim();
   var remember = document.getElementById('rememberMe').checked;
@@ -702,6 +803,7 @@ async function doLogin(){
   var oldText = btn.textContent;
   btn.disabled = true;
   btn.textContent = '登录中...';
+  var loginSucceeded = false;
 
   try{
     var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
@@ -734,24 +836,35 @@ async function doLogin(){
     loadUserPrefs();
     await loadCloudPrefs();
     syncInputsFromPrefs();
+    updateTopGreeting();
 
+    loginSucceeded = true;
     btn.textContent = '登录成功';
+    showAutoPopup(getGreetingText(), 1500);
     setTimeout(function(){
+      btn.disabled = false;
+      btn.textContent = oldText;
       enterAppAfterLogin();
     }, 500);
   } catch(e){
     showToast('登录异常，请重试');
   } finally {
     loggingIn = false;
-    btn.disabled = false;
-    btn.textContent = oldText;
+    if(!loginSucceeded){
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
   }
+}
+
+function showForgotPassword(){
+  alertModal('本系统未绑定短信/邮箱验证，忘记密码请联系管理员重置。\n\n管理员操作：登录后点“看他人/全员”，在下拉框选中该账号，再点“重置所选账号密码”。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
 }
 
 async function doRegister(){
   if(registering) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var phone = document.getElementById('regPhone').value.trim();
-  var name = document.getElementById('regName').value.trim();
   var pass = document.getElementById('regPassword').value.trim();
   if(!phone || !pass){ showToast('请填写账号和密码'); return; }
 
@@ -761,7 +874,7 @@ async function doRegister(){
   if(btn){ btn.disabled = true; btn.textContent = '注册中...'; }
 
   try{
-    var res = await dbClient.rpc('register_user', { p_phone: phone, p_password: pass, p_name: name });
+    var res = await dbClient.rpc('register_user', { p_phone: phone, p_password: pass, p_name: '' });
     if(res.error){
       var msg = res.error.message || '';
       var isDup = res.error.code === '23505' || res.error.status === 409 ||
@@ -796,6 +909,7 @@ async function doRegister(){
 }
 
 async function showChangePass(){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var oldPass = await promptModal('请输入旧密码：', 'password');
   if(oldPass === null) return;
   var newPass = await promptModal('请输入新密码：', 'password');
@@ -821,6 +935,81 @@ async function showChangePass(){
   showToast('密码修改成功');
 }
 
+async function showChangeAccount(){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var pass = await promptModal('请输入当前密码验证身份：', 'password');
+  if(pass === null) return;
+  var newPhone = await promptModal('请输入新的登录账号名：', 'text');
+  if(newPhone === null) return;
+  pass = pass.trim();
+  newPhone = newPhone.trim();
+  if(!pass || !newPhone){ showToast('密码和新账号名都要填'); return; }
+  if(newPhone === currentPhone){ showToast('新账号名和原账号相同'); return; }
+
+  var res = await dbClient.rpc('change_account', {
+    p_old_phone: currentPhone,
+    p_password: pass,
+    p_new_phone: newPhone
+  });
+  if(res.error){ alertModal('修改账号名失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '修改账号名失败');
+    return;
+  }
+
+  var oldPhone = currentPhone;
+  var bases = ['hengyi_last_tank','hengyi_last_plate','hengyi_last_driver','hengyi_last_from','hengyi_last_to'];
+  bases.forEach(function(b){
+    var v = localStorage.getItem(b + '_' + oldPhone);
+    if(v !== null){
+      localStorage.setItem(b + '_' + newPhone, v);
+      localStorage.removeItem(b + '_' + oldPhone);
+    }
+  });
+
+  currentPhone = newPhone;
+  localStorage.setItem(AUTH_KEY, currentPhone);
+  updateTopGreeting();
+  await loadAll();
+  showToast('账号名已修改为：' + currentPhone);
+}
+
+async function showAdminResetPassword(){
+  if(!isAdmin){ showToast('仅管理员可操作'); return; }
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  if(adminViewMode !== 'all'){
+    alertModal('请先点“看他人/全员”，再在下拉框选择要重置密码的账号');
+    return;
+  }
+  var targetPhone = adminUserFilter;
+  if(targetPhone === 'all'){
+    alertModal('请先在“管理员视图”的下拉框中选择具体账号，再点重置密码');
+    return;
+  }
+  var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+  if(adminPass === null) return;
+  var newPass = await promptModal('请输入账号 ' + targetPhone + ' 的新密码：', 'password');
+  if(newPass === null) return;
+  if(!adminPass || !newPass){ showToast('管理员密码和新密码都要填'); return; }
+
+  var res = await dbClient.rpc('admin_reset_password', {
+    p_admin_phone: currentPhone,
+    p_admin_password: adminPass,
+    p_target_phone: targetPhone,
+    p_new_password: newPass
+  });
+  if(res.error){ alertModal('重置失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '重置失败');
+    return;
+  }
+  showToast('已重置 ' + targetPhone + ' 的密码');
+}
+
 async function doLogout(){
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(PASS_KEY);
@@ -838,43 +1027,73 @@ async function checkLoginOnLoad(){
     document.getElementById('appArea').classList.add('hidden');
     return;
   }
-  var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
-  var data = res.data;
-  var row = Array.isArray(data) ? data[0] : data;
-  var ok = !res.error && row && row.success !== false && row.ok !== false && (row.success === true || row.ok === true || row.phone);
-  if(!ok){
+
+  var btn = document.getElementById('loginSubmitBtn');
+  var oldText = btn ? btn.textContent : '登录';
+  if(btn){
+    btn.disabled = true;
+    btn.textContent = '登录中...';
+  }
+
+  try{
+    var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
+    var data = res.data;
+    var row = Array.isArray(data) ? data[0] : data;
+    var ok = !res.error && row && row.success !== false && row.ok !== false && (row.success === true || row.ok === true || row.phone);
+    if(!ok){
+      currentPass = '';
+      localStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(PASS_KEY);
+      localStorage.removeItem(REMEMBER_KEY);
+      localStorage.removeItem(IS_ADMIN_KEY);
+      if(btn){ btn.disabled = false; btn.textContent = oldText; }
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('appArea').classList.add('hidden');
+      return;
+    }
+    isAdmin = !!(row.is_admin || row.isAdmin);
+    localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
+    loadUserPrefs();
+    await loadCloudPrefs();
+    syncInputsFromPrefs();
+    updateTopGreeting();
+
+    if(btn){ btn.textContent = '登录成功'; }
+    showAutoPopup(getGreetingText(), 1500);
+    setTimeout(function(){
+      if(btn){ btn.disabled = false; btn.textContent = oldText; }
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('appArea').classList.remove('hidden');
+      updateTopGreeting();
+      adminViewMode = 'self';
+      adminUserFilter = 'all';
+      updateAdminBarUI();
+      switchSubTab('work');
+      loadAll();
+    }, 500);
+  } catch(e){
     currentPass = '';
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(PASS_KEY);
     localStorage.removeItem(REMEMBER_KEY);
     localStorage.removeItem(IS_ADMIN_KEY);
+    if(btn){ btn.disabled = false; btn.textContent = oldText; }
     document.getElementById('loginBox').classList.remove('hidden');
     document.getElementById('appArea').classList.add('hidden');
-    return;
   }
-  isAdmin = !!(row.is_admin || row.isAdmin);
-  localStorage.setItem(IS_ADMIN_KEY, isAdmin ? '1' : '0');
-  loadUserPrefs();
-  await loadCloudPrefs();
-  syncInputsFromPrefs();
-  document.getElementById('loginBox').classList.add('hidden');
-  document.getElementById('appArea').classList.remove('hidden');
-  document.getElementById('currentUserText').textContent = currentPhone + (isAdmin ? '（管理员）' : '');
-  adminViewMode = 'self';
-  adminUserFilter = 'all';
-  updateAdminBarUI();
-  switchSubTab('work');
-  await loadAll();
 }
 
 async function manualRefreshCloud(){
   var btn = document.getElementById('refreshCloudBtn');
   if(!btn) return;
+  if(!ensureDbClient()){ alertModal('组件加载中，请稍候再试'); return; }
   var oldText = btn.textContent;
   btn.disabled = true;
   btn.textContent = '刷新中...';
   try{
+    await loadCloudPrefs();
     await loadAll();
+    updateTopGreeting();
     showToast('云端数据已刷新');
   } catch(e){
     alertModal('刷新失败，请检查网络');
@@ -885,6 +1104,7 @@ async function manualRefreshCloud(){
 }
 
 async function loadAll(){
+  if(!ensureDbClient()) return;
   try{
     var wq = dbClient.from('work_records').select('*').order('date', {ascending:true});
     var fq = dbClient.from('fuel_records').select('*').order('date', {ascending:true});
@@ -964,6 +1184,7 @@ function editRecord(id){
 async function saveWorkEdit(){
   if(editingWorkId === null) return;
   if(submittingWork) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
 
   var date = document.getElementById('date').value;
   var tank = document.getElementById('tank').value;
@@ -998,6 +1219,7 @@ async function saveWorkEdit(){
 
 async function addRecord(){
   if(submittingWork) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var date = document.getElementById('date').value;
   var tank = document.getElementById('tank').value;
   var from = document.getElementById('from').value;
@@ -1042,6 +1264,7 @@ async function addRecord(){
     saveFrom(from); saveTo(to);
     await saveCloudPrefs();
     updateRememberedStyles();
+    updateTopGreeting();
 
     document.getElementById('loadTons').value = '';
     document.getElementById('unloadTons').value = '';
@@ -1054,6 +1277,7 @@ async function addRecord(){
 }
 
 async function delRecord(id){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var ok = await confirmModal('确认删除这条工作记录吗？');
   if(!ok) return;
   var res = await dbClient.from('work_records').delete().eq('id', id);
@@ -1091,6 +1315,7 @@ function cancelFuelEdit(){
 async function saveFuelEdit(){
   if(editingFuelId === null) return;
   if(submittingFuel) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
 
   var date = document.getElementById('fuelDate').value;
   var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
@@ -1118,6 +1343,7 @@ async function saveFuelEdit(){
 
 async function addFuel(){
   if(submittingFuel) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var date = document.getElementById('fuelDate').value;
   var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
   var note = document.getElementById('fuelNote').value.trim();
@@ -1146,6 +1372,7 @@ async function addFuel(){
 }
 
 async function delFuel(id){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var ok = await confirmModal('确认删除这条加油记录吗？');
   if(!ok) return;
   var res = await dbClient.from('fuel_records').delete().eq('id', id);
@@ -1183,6 +1410,7 @@ function cancelOvertimeEdit(){
 async function saveOvertimeEdit(){
   if(editingOtId === null) return;
   if(submittingOt) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
 
   var date = document.getElementById('overtimeDate').value;
   var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
@@ -1211,6 +1439,7 @@ async function saveOvertimeEdit(){
 
 async function addOvertime(){
   if(submittingOt) return;
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var date = document.getElementById('overtimeDate').value;
   var amount = parseFloat(document.getElementById('overtimeAmount').value) || 0;
   var bonus = parseFloat(document.getElementById('overtimeBonus').value) || 0;
@@ -1240,6 +1469,7 @@ async function addOvertime(){
 }
 
 async function delOvertime(id){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var ok = await confirmModal('确认删除这条加班费/超趟奖记录吗？');
   if(!ok) return;
   var res = await dbClient.from('overtime_records').delete().eq('id', id);
@@ -1249,6 +1479,7 @@ async function delOvertime(id){
 }
 
 async function clearAll(){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var viewAll = isAdmin && adminViewMode === 'all';
   var targetOwner = currentPhone;
   if(viewAll && adminUserFilter !== 'all'){
@@ -1591,7 +1822,15 @@ document.getElementById('overtimeDate').value = todayStr();
 
 loadUserPrefs();
 syncInputsFromPrefs();
-checkLoginOnLoad();
+
+loadSupabaseScript(function(ok){
+  if(ok){
+    dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    checkLoginOnLoad();
+  } else {
+    alertModal('核心组件加载失败，请检查网络，或点右上角选择“在浏览器打开”后重试。');
+  }
+});
 </script>
 </body>
 </html>
