@@ -132,7 +132,7 @@
     </div>
     <button onclick="doLogin()" id="loginSubmitBtn">登录</button>
     <button class="gray" onclick="showForgotPassword()">忘记密码？</button>
-    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录。</p>
+    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录，避免繁琐，建议登陆后把网页添加快捷桌面。</p>
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
@@ -217,7 +217,7 @@
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
       <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
       <p class="hint">
-        每提交一次算1趟；一天2趟就提交两次，明细分开显示（先提交的在上面）。<br>
+        每提交一次算1趟；一天2趟就提交两次，明细分开显示（按先后顺序排列）。<br>
         吨工资和34趟门槛按个人账号计算。<br>
         使用过程如有问题请联系：752437159@qq.com 或添加微信BD6LCT。
       </p>
@@ -261,7 +261,7 @@
       <p class="hint">
         加班费按24号月结周期手动录入，正常343元/天。
         超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
-        但实际是否发放超趟奖以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
+        但实际是否发放超趟奖（对班28趟）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
       </p>
     </div>
     <div class="box">
@@ -371,7 +371,7 @@
         月结周期：上月25日～本月24日。<br>
         34趟门槛：个人当月总趟数 ≥34趟按高单价，&lt;34趟按低单价。<br>
         补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
-        本版本已取消油耗统计与加油/合油模块。
+        本版本为精简版，缺少记录加油，分油/合油功能。
       </p>
     </div>
   </div>
@@ -932,7 +932,7 @@ async function doLogin(){
 }
 
 function showForgotPassword(){
-  alertModal('本系统账号为纯数字账号（如手机号），未绑定短信/邮箱验证。忘记密码请联系管理员重置。\n\n管理员操作：登录后点“重置所选账号密码”。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
+  alertModal('本系统账号为纯数字账号（如手机号），未绑定短信/邮箱验证。忘记密码请联系管理员重置。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
 }
 
 async function doRegister(){
