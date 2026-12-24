@@ -1012,14 +1012,24 @@ function populateAdminUserSelect(){
   fuelData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
   overtimeData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
 
-  var list = Object.keys(owners).sort();
-  sel.innerHTML = '<option value="all">全部人员</option>';
-  list.forEach(function(p){
-    var opt = document.createElement('option');
-    opt.value = p;
-    opt.textContent = p + (p === currentPhone ? '（本账号）' : '');
-    sel.appendChild(opt);
-  });
+// 账号 → 驾驶员名字 映射
+var ownerNameMap = {};
+workData.forEach(function(x){
+  if(x.ownerPhone && x.driver) ownerNameMap[x.ownerPhone] = x.driver;
+});
+fuelData.forEach(function(x){
+  if(x.ownerPhone && x.person && !ownerNameMap[x.ownerPhone]) ownerNameMap[x.ownerPhone] = x.person;
+});
+
+var list = Object.keys(owners).sort();
+sel.innerHTML = '<option value="all">全部人员</option>';
+list.forEach(function(p){
+  var opt = document.createElement('option');
+  opt.value = p;
+  var nm = ownerNameMap[p] || '';
+  opt.textContent = (nm ? nm + '（' + p + '）' : p) + (p === currentPhone ? '（本账号）' : '');
+  sel.appendChild(opt);
+});
   if(adminUserFilter !== 'all' && !owners[adminUserFilter]){
     adminUserFilter = 'all';
   }
