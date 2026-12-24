@@ -2510,6 +2510,74 @@ function render(){
   var totalDeduction = 560 + 140 + 35 + 310;
   var oilUnitPrice = parseFloat(localStorage.getItem(OIL_PRICE_KEY) || '0') || 0;
 
+  // ===== 全年油耗分摊盈亏（个人口径，合油按趟数比例） =====
+  var nowD0 = new Date();
+  var ny0 = nowD0.getFullYear(), nm0 = nowD0.getMonth() + 1, nd0 = nowD0.getDate();
+  var settleEndYear = (nm0 === 12 && nd0 >= 25) ? (ny0 + 1) : ny0;
+  var settleStart = (settleEndYear - 1) + '-12-25';
+  var settleEnd = settleEndYear + '-12-24';
+
+  var yWork = allVWork.filter(function(r){ return r.date && r.date >= settleStart && r.date <= settleEnd; });
+  var yFuel = allVFuel.filter(function(f){ return f.date && f.date >= settleStart && f.date <= settleEnd; });
+
+  var yCoopPools = {}, ySoloTrips = {}, ySoloStd = {}, yearDiffByOwner = {};
+
+  yWork.forEach(function(r){
+    var owner = r.ownerPhone || '';
+    var driverName = r.driver || owner;
+    var std = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+    var rule = matchRuleForWork(r, oilRules);
+    if(rule && rule.mode === 'coop'){
+      var gname = rule.groupName || ((r.plate || '') + '合油组');
+      var poolKey = (r.plate || '') + '||' + gname + '||' + (rule.startDate || '') + '~' + (rule.endDate || '');
+      if(!yCoopPools[poolKey]) yCoopPools[poolKey] = {trips:0, stdFuel:0, actualFuel:0, drivers:{}};
+      var p = yCoopPools[poolKey];
+      p.trips += 1; p.stdFuel += std;
+      var dkey = owner || driverName || '未填';
+      if(!p.drivers[dkey]) p.drivers[dkey] = {owner:owner, name:driverName, trips:0};
+      p.drivers[dkey].trips += 1;
+    } else {
+      var skey = owner;
+      if(!ySoloTrips[skey]){ ySoloTrips[skey] = 0; ySoloStd[skey] = 0; }
+      ySoloTrips[skey] += 1; ySoloStd[skey] += std;
+    }
+  });
+
+  var ySoloActual = {};
+  yFuel.forEach(function(f){
+    var plate = f.plate || '';
+    var rule = matchRuleForFuel(f, oilRules);
+    if(rule && rule.mode === 'coop'){
+      var gname = rule.groupName || (plate + '合油组');
+      var poolKey = plate + '||' + gname + '||' + (rule.startDate || '') + '~' + (rule.endDate || '');
+      if(!yCoopPools[poolKey]) yCoopPools[poolKey] = {trips:0, stdFuel:0, actualFuel:0, drivers:{}};
+      yCoopPools[poolKey].actualFuel += Number(f.liters || 0);
+    } else {
+      var to = resolveSoloFuelOwner(f, yWork);
+      if(!ySoloActual[to]) ySoloActual[to] = 0;
+      ySoloActual[to] += Number(f.liters || 0);
+    }
+  });
+
+  Object.keys(yCoopPools).forEach(function(pk){
+    var p = yCoopPools[pk];
+    var diff = p.stdFuel - p.actualFuel;
+    Object.keys(p.drivers).forEach(function(dk){
+      var d = p.drivers[dk];
+      var ratio = p.trips ? d.trips / p.trips : 0;
+      var owner = d.owner || dk;
+      if(owner) yearDiffByOwner[owner] = (yearDiffByOwner[owner] || 0) + diff * ratio;
+    });
+  });
+  Object.keys(ySoloTrips).forEach(function(owner){
+    yearDiffByOwner[owner] = (yearDiffByOwner[owner] || 0) + (ySoloStd[owner] - (ySoloActual[owner] || 0));
+  });
+  Object.keys(ySoloActual).forEach(function(owner){
+    if(!(owner in ySoloTrips)){
+      yearDiffByOwner[owner] = (yearDiffByOwner[owner] || 0) - (ySoloActual[owner] || 0);
+    }
+  });
+
   var payKeys = {};
   Object.keys(periodOwnerTonWage).forEach(function(k){ payKeys[k] = true; });
   Object.keys(overtimeByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
@@ -2528,6 +2596,7 @@ function render(){
   var totalGross = 0, totalNet = 0, totalOilPay = 0;
 
   Object.keys(payKeys).sort().forEach(function(key){
+    
     var parts = key.split('||');
     var period = parts[0] || '';
     var owner = parts[1] || '';
@@ -2535,7 +2604,13 @@ function render(){
     var ot = overtimeByPeriodOwner[key] || 0;
     var bonus = bonusByPeriodOwner[key] || 0;
     var oilDiff = periodDiffByOwner[key] || 0;
-    var oilPay = oilDiff * oilUnitPrice;
+
+    // 油耗奖惩：只在12月结周期（11月25日～12月24日）结算全年累计盈亏
+    var isSettleMonth = (String(period).split('-')[1] === '12');
+    var oilPay = 0;
+    if(isSettleMonth){
+      oilPay = (yearDiffByOwner[owner] || 0) * oilUnitPrice;
+    }
 
     var gross = tonAndSub + fixedSubsidy + ot + bonus;
     var net = gross - totalDeduction + oilPay;
@@ -2563,28 +2638,35 @@ function render(){
     payBody.appendChild(tr);
   });
 
-  var nowD = new Date();
-  var ny = nowD.getFullYear(), nm = nowD.getMonth() + 1, nd = nowD.getDate();
-  var yearEndYear = ny;
-  if(nm === 12 && nd >= 25) yearEndYear = ny + 1;
-  var yearStart = (yearEndYear - 1) + '-12-25';
-  var yearEnd = yearEndYear + '-12-24';
-  var yearStartText = (yearEndYear - 1) + '年12月25日';
-  var yearEndText = yearEndYear + '年12月24日';
-  var yearStd = 0, yearActual = 0;
+  var yearStartText = (settleEndYear - 1) + '年12月25日';
+  var yearEndText = settleEndYear + '年12月24日';
 
+  var viewOwners = {};
+  if(showOwnerCol && adminUserFilter !== 'all'){
+    viewOwners[adminUserFilter] = true;
+  } else {
+    Object.keys(yearDiffByOwner).forEach(function(o){ viewOwners[o] = true; });
+    Object.keys(periodDiffByOwner).forEach(function(k){
+      var o = (k.split('||')[1] || '');
+      if(o) viewOwners[o] = true;
+    });
+  }
+
+  var yearDiff = 0;
+  Object.keys(viewOwners).forEach(function(o){ yearDiff += (yearDiffByOwner[o] || 0); });
+
+  var yearStd = 0, yearActual = 0;
   allVWork.forEach(function(r){
-    if(r.date && r.date >= yearStart && r.date <= yearEnd){
+    if(r.date && r.date >= settleStart && r.date <= settleEnd){
       yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
     }
   });
   allVFuel.forEach(function(f){
-    if(f.date && f.date >= yearStart && f.date <= yearEnd){
+    if(f.date && f.date >= settleStart && f.date <= settleEnd){
       yearActual += Number(f.liters || 0);
     }
   });
 
-  var yearDiff = yearStd - yearActual;
   var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
   var yearSign = yearDiff > 0 ? '+' : (yearDiff < 0 ? '-' : '');
 
@@ -2597,7 +2679,6 @@ function render(){
      '全年累计节油：<b class="' + yearDiffClass + '">' + yearSign + Math.abs(yearDiff).toFixed(1) + ' L</b>' +
      '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；34趟门槛按个人当月总趟数计算；合油车按整车总账、按趟数比例分摊；油耗折算单价当前为 ' + oilUnitPrice.toFixed(2) + ' 元/L（为0时不影响实发）。</div>';
 }
-
 document.getElementById('date').value = todayStr();
 document.getElementById('fuelDate').value = todayStr();
 document.getElementById('overtimeDate').value = todayStr();
