@@ -47,19 +47,15 @@
   .remember-row{display:flex;align-items:center;gap:8px;margin:10px 0}
   .remember-row input{width:auto;height:auto;margin:0}
   .remember-row label{margin:0;height:auto;white-space:normal}
-
   .top-bar{display:flex;flex-direction:column;gap:6px;margin:0 0 6px 0;font-size:14px}
   .top-bar b{line-height:1.4;white-space:normal;word-break:break-all}
   .top-bar-btns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;box-sizing:border-box}
   .top-bar-btns button{flex:1 1 0;width:0;min-width:0;margin:0 !important;padding:7px 3px;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
   .admin-bar{background:#f0f7ff;border:1px solid #91caff;border-radius:10px;padding:8px 12px;margin:0 0 10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
   .admin-bar button{margin:0;padding:6px 10px;font-size:12px}
   .admin-bar select{width:auto;min-width:150px;height:32px;padding:4px 8px;font-size:13px;margin:0}
-
   #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%;text-align:center}
   #toast.show{opacity:1}
-
   #modalMask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:none}
   #modalMask.show{display:block}
   #modalBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:10px;padding:18px;min-width:260px;max-width:90vw;z-index:9999;display:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -68,7 +64,6 @@
   #modalInput{display:none;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:15px;margin-bottom:12px}
   #modalActions{display:flex;gap:10px;justify-content:center}
   #modalActions button{margin:0;flex:1;min-width:80px}
-
   #welcomeCard{position:fixed;left:50%;top:38%;transform:translate(-50%,-42%) scale(.88);opacity:0;pointer-events:none;z-index:9997;min-width:240px;max-width:86vw;box-sizing:border-box;background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 100%);border:1px solid rgba(22,119,255,.18);border-radius:20px;padding:20px 28px 22px;box-shadow:0 18px 45px rgba(22,119,255,.18),0 4px 14px rgba(0,0,0,.06);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.3,1.15);overflow:hidden;text-align:center}
   #welcomeCard.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .welcome-icon{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#1677ff,#69b1ff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(22,119,255,.32);font-size:22px}
@@ -76,11 +71,9 @@
   .welcome-sub{font-size:13px;color:#6b7280;margin-top:4px}
   .welcome-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#1677ff,#69b1ff);transform-origin:left}
   @keyframes welcomeShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-
   .log-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
   .log-header h3{margin:0;font-size:16px}
   .log-header button{margin:0;padding:6px 12px;font-size:13px}
-
   @media (max-width:600px){
     .row-4{grid-template-columns:repeat(2,minmax(0,1fr))}
     .row-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -139,7 +132,7 @@
     </div>
     <button onclick="doLogin()" id="loginSubmitBtn">登录</button>
     <button class="gray" onclick="showForgotPassword()">忘记密码？</button>
-    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录，避免繁琐，建议登陆后把网页添加到快捷桌面。</p>
+    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录。</p>
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
@@ -175,10 +168,8 @@
 
   <div class="top-tabs">
     <button class="active" id="subTabWork" onclick="switchSubTab('work')">工作</button>
-    <button id="subTabFuel" onclick="switchSubTab('fuel')">加油</button>
     <button id="subTabDetail" onclick="switchSubTab('detail')">明细</button>
     <button id="subTabOt" onclick="switchSubTab('ot')">加班/超趟</button>
-    <button id="subTabGroup" onclick="switchSubTab('group')">合油/换车</button>
     <button id="subTabSum" onclick="switchSubTab('sum')">工资汇总</button>
     <button id="subTabHelp" onclick="switchSubTab('help')">标准/说明</button>
   </div>
@@ -224,55 +215,12 @@
       <button id="workSubmitBtn" onclick="addRecord()">添加工作记录</button>
       <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
-      <button class="red" onclick="clearAll()">清空全部数据（慎重考虑）</button>
+      <button class="red" onclick="clearAll()">清空全部（需三次确认）</button>
       <p class="hint">
-        每提交一次算1趟；一天2趟就提交两次，明细分开显示（按先后顺序排列）。<br>
-        吨工资和34趟门槛按个人账号计算；换车不影响个人趟数累计。<br>
+        每提交一次算1趟；一天2趟就提交两次，明细分开显示（先提交的在上面）。<br>
+        吨工资和34趟门槛按个人账号计算。<br>
         使用过程如有问题请联系：752437159@qq.com 或添加微信BD6LCT。
       </p>
-    </div>
-  </div>
-
-  <div id="subFuel" class="hidden">
-    <div class="box">
-      <h2>加油记录录入</h2>
-      <div id="fuelEditTip" class="editing-tip hidden">正在修改加油记录，改完点“保存修改”</div>
-
-      <div class="row row-3">
-        <div><label>加油日期</label><input type="date" id="fuelDate"></div>
-        <div><label>加油升数(L)</label><input type="number" id="fuelLiters" step="0.01" placeholder="如 320.5"></div>
-        <div><label>车牌号（默认带出）</label><input type="text" id="fuelPlate" placeholder="默认按工作记录车牌带出"></div>
-      </div>
-
-      <div class="row row-3">
-        <div><label>加油人（本班）</label><input type="text" id="fuelPerson" placeholder="默认带出驾驶员"></div>
-        <div><label>对班姓名</label><input type="text" id="fuelOtherPerson" placeholder="用于对班加油录入"></div>
-        <div><label>备注（选填）</label><input type="text" id="fuelNote" placeholder="如 中石化 / 夜班"></div>
-      </div>
-
-      <button id="fuelSubmitBtn" class="orange" onclick="addFuel('self')">本班加油录入</button>
-      <button id="fuelOtherBtn" class="orange" onclick="addFuel('other')">对班加油录入</button>
-      <button id="fuelSaveBtn" class="green hidden" onclick="saveFuelEdit()">保存修改</button>
-      <button id="fuelCancelBtn" class="gray hidden" onclick="cancelFuelEdit()">取消修改</button>
-      <p class="hint">车牌默认按工作记录/云端带出；本班加油默认带出驾驶员，对班加油填对班姓名；备注单独保存。</p>
-    </div>
-
-    <div class="box">
-      <h2>加油明细</h2>
-      <table id="fuelTable">
-        <thead>
-          <tr>
-            <th class="col-owner hidden">所属账号</th>
-            <th>加油日期</th>
-            <th>车牌号</th>
-            <th>加油人</th>
-            <th>升数(L)</th>
-            <th>备注</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
     </div>
   </div>
 
@@ -290,7 +238,7 @@
         <thead>
           <tr>
             <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
-            <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
+            <th>装货重量</th><th>卸货重量</th><th>操作</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -311,68 +259,15 @@
       <button id="otSaveBtn" class="green hidden" onclick="saveOvertimeEdit()">保存修改</button>
       <button id="otCancelBtn" class="gray hidden" onclick="cancelOvertimeEdit()">取消修改</button>
       <p class="hint">
-        加班费按24号月结周期手动录入，以往343元/天。
+        加班费按24号月结周期手动录入，正常343元/天。
         超趟奖参考等级：≥37趟 +300元，≥41趟 +600元，≥44趟 +800元。<br>
-        但实际是否发放超趟奖（对班28趟）以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
+        但实际是否发放超趟奖以手动录入的“超趟奖金额”为准，系统不自动按趟数套档。
       </p>
     </div>
     <div class="box">
       <h2>加班费/超趟奖明细</h2>
       <table id="overtimeTable">
         <thead><tr><th class="col-owner hidden">所属账号</th><th>日期</th><th>所属月结周期</th><th>加班费(元)</th><th>超趟奖(元)</th><th>操作</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div id="subGroup" class="hidden">
-    <div class="box">
-      <h2>合油组与换车节点设置</h2>
-      <div id="ruleEditTip" class="editing-tip hidden">正在修改合油/换车规则，改完点“保存修改”</div>
-
-      <div class="row row-2">
-        <div><label>车牌号（必填）</label><input type="text" id="rulePlate" placeholder="如 浙A12345"></div>
-        <div><label>驾驶员（选填，留空=该车所有合油司机）</label><input type="text" id="ruleDriver" placeholder="可留空"></div>
-      </div>
-
-      <div class="row row-2">
-        <div><label>生效开始日期（必填，换车节点）</label><input type="date" id="ruleStart"></div>
-        <div><label>生效结束日期（选填，留空=持续）</label><input type="date" id="ruleEnd"></div>
-      </div>
-
-      <div class="row row-2">
-        <div><label>分组模式（换车时手动选择）</label>
-          <select id="ruleMode">
-            <option value="coop">合油组（整车两人总账，按趟数比例分摊）</option>
-            <option value="solo">个人组（个人自己承担）</option>
-          </select>
-        </div>
-        <div><label>合油组名（合油时填，留空默认车牌+合油组）</label><input type="text" id="ruleGroupName" placeholder="如 浙A12345合油组"></div>
-      </div>
-
-      <div class="row">
-        <div><label>备注（选填）</label><input type="text" id="ruleNote" placeholder="如 12月16日起换车"></div>
-      </div>
-
-      <button id="ruleSubmitBtn" class="orange" onclick="addOilRule()">添加合油/换车规则</button>
-      <button id="ruleSaveBtn" class="green hidden" onclick="saveOilRule()">保存修改</button>
-      <button id="ruleCancelBtn" class="gray hidden" onclick="cancelOilRuleEdit()">取消修改</button>
-
-      <p class="hint">
-        1. 两人合开一台车、共用油：添加该车“合油组”规则，覆盖合油日期段，驾驶员可留空。<br>
-        2. 某司机换到另一台车：原车规则填结束日期；给新车加新规则，并手动选择“合油组”或“个人组”。<br>
-        3. 合油期间：该车该日期段所有趟数、标准油耗、实际加油合并算整车两人总账，再按各司机趟数比例分摊；个人盈亏合计跟着个人账号走。<br>
-        4. 重要提醒：换车时一定要检查油箱满油状态。
-        5. 未设置规则的车按“个人组”统计。
-      </p>
-    </div>
-
-    <div class="box">
-      <h2>合油/换车规则明细</h2>
-      <table id="oilRuleTable">
-        <thead>
-          <tr><th>所属账号</th><th>车牌号</th><th>驾驶员</th><th>开始日期</th><th>结束日期</th><th>模式</th><th>合油组名</th><th>备注</th><th>操作</th></tr>
-        </thead>
         <tbody></tbody>
       </table>
     </div>
@@ -388,47 +283,15 @@
         <input type="radio" name="calcType" value="unload" onchange="render()" style="width:auto"> 按卸货重量算
       </label>
 
-      <div style="margin:10px 0;">
-        <label style="display:inline-block;margin-right:8px">油耗折算单价(元/L，选填，正负按盈亏结算)</label>
-        <input type="number" id="oilPrice" step="0.01" value="0" onchange="saveOilPrice(this.value);render()" style="width:120px;display:inline-block">
-      </div>
-
       <h3>吨工资汇总</h3>
       <table id="sumTable">
         <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>罐体</th><th>线路</th><th>总趟数</th><th>计价吨数</th><th>单价</th><th>吨工资</th><th>路面补贴</th><th>合计</th></tr></thead>
         <tbody></tbody>
       </table>
 
-      <h3>趟数、油耗汇总</h3>
+      <h3>趟数汇总</h3>
       <table id="fuelSumTable">
-        <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>当月（标准-实际）</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <div class="hint">注：合油车个人扣款以工资表中12月结周期的“油耗奖惩”为准；此表为账号登记的总览。</div>
-
-      <h3>按人员加油统计</h3>
-      <table id="personFuelTable">
-        <thead>
-          <tr>
-            <th class="col-owner hidden">所属账号</th>
-            <th>月结周期</th>
-            <th>加油人</th>
-            <th>加油次数</th>
-            <th>实际加油合计(L)</th>
-            <th>备注</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-
-      <h3>整车/合油组油耗总账</h3>
-      <table id="groupFuelSumTable">
-        <thead>
-          <tr>
-            <th>月结周期</th><th>车牌号</th><th>分组模式/组名</th><th>日期段</th><th>总趟数</th>
-            <th>整车标准油耗(L)</th><th>整车实际加油(L)</th><th>整车盈亏(L)</th><th>趟数比例分摊明细</th>
-          </tr>
-        </thead>
+        <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -445,8 +308,6 @@
             <th>加班费</th>
             <th>超趟奖(手动)</th>
             <th>应发工资合计</th>
-            <th>油耗分摊盈亏(L)</th>
-            <th>油耗奖惩(元)</th>
             <th>五险一金个人扣款</th>
             <th>实发工资合计</th>
           </tr>
@@ -510,9 +371,7 @@
         月结周期：上月25日～本月24日。<br>
         34趟门槛：个人当月总趟数 ≥34趟按高单价，&lt;34趟按低单价。<br>
         补贴仅“逸盛”发车按趟：高新+20、双兔+20、聚合物+10；新材料无补贴。<br>
-        油耗基准：39方每趟比45方多3升（即45方=39方−3升）。<br>
-        加油车牌默认带出工作记录车牌；加油人默认带出驾驶员，可切换“对班加油录入”。<br>
-        合油车按整车总账、按各司机趟数比例分摊；换车后盈亏跟随个人账号，新合油组/个人组由“合油/换车”页手动设置。
+        本版本已取消油耗统计与加油/合油模块。
       </p>
     </div>
   </div>
@@ -580,7 +439,6 @@ var AUTH_KEY = 'pta_auth_phone';
 var PASS_KEY = 'pta_auth_pass';
 var IS_ADMIN_KEY = 'pta_auth_is_admin';
 var REMEMBER_KEY = 'pta_auth_remember';
-var OIL_PRICE_KEY = 'pta_oil_price';
 
 function encodePwd(str){
   try{ return btoa(unescape(encodeURIComponent(str || ''))); }
@@ -613,8 +471,8 @@ function showToast(msg, ms){
 }
 
 var autoPopupTimer = null;
-
 var modalResolve = null;
+
 function showModal(opts){
   if(autoPopupTimer){ clearTimeout(autoPopupTimer); autoPopupTimer = null; }
   var card = document.getElementById('welcomeCard');
@@ -697,25 +555,17 @@ var adminViewMode = 'self';
 var adminUserFilter = 'all';
 
 var editingWorkId = null;
-var editingFuelId = null;
 var editingOtId = null;
-var editingRuleId = null;
 
 var submittingWork = false;
-var submittingFuel = false;
 var submittingOt = false;
-var submittingRule = false;
 var loggingIn = false;
 var registering = false;
 
 function userKey(base){ return base + '_' + (currentPhone || 'guest'); }
 
 var workData = [];
-var fuelData = [];
 var overtimeData = [];
-var oilRules = [];
-var vehicleWorkData = [];
-var vehicleFuelData = [];
 
 var lastTank = '39';
 var lastPlate = '';
@@ -740,7 +590,7 @@ function updateTopGreeting(){
 }
 
 function switchSubTab(tab){
-  var map = { work:'subWork', fuel:'subFuel', detail:'subDetail', ot:'subOt', group:'subGroup', sum:'subSum', help:'subHelp' };
+  var map = { work:'subWork', detail:'subDetail', ot:'subOt', sum:'subSum', help:'subHelp' };
   Object.keys(map).forEach(function(k){
     document.getElementById(map[k]).classList.add('hidden');
     var btn = document.getElementById('subTab' + k.charAt(0).toUpperCase() + k.slice(1));
@@ -764,21 +614,6 @@ function loadUserPrefs(){
   lastTo = localStorage.getItem(userKey('hengyi_last_to')) || '高新';
 }
 
-function syncFuelDefaultsFromPrefs(){
-  var fuelPlateEl = document.getElementById('fuelPlate');
-  if(fuelPlateEl && editingFuelId === null){
-    fuelPlateEl.value = lastPlate || '';
-  }
-  var fuelPersonEl = document.getElementById('fuelPerson');
-  if(fuelPersonEl && editingFuelId === null){
-    fuelPersonEl.value = lastDriver || '';
-  }
-  var fuelOtherEl = document.getElementById('fuelOtherPerson');
-  if(fuelOtherEl && currentPhone){
-    fuelOtherEl.value = localStorage.getItem(userKey('hengyi_other_driver')) || '';
-  }
-}
-
 function syncInputsFromPrefs(){
   if(editingWorkId === null){
     document.getElementById('plate').value = lastPlate || '';
@@ -788,7 +623,6 @@ function syncInputsFromPrefs(){
     document.getElementById('to').value = lastTo || '高新';
     document.getElementById('date').value = todayStr();
   }
-  syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
   updateTopGreeting();
 }
@@ -861,15 +695,6 @@ function updateRememberedStyles(){
   if(loadEl) loadEl.classList.add('remembered');
   if(unloadEl) unloadEl.classList.add('remembered');
   if(dateEl) dateEl.classList.add('remembered');
-
-  var fuelPlateEl = document.getElementById('fuelPlate');
-  if(fuelPlateEl){
-    if(lastPlate) fuelPlateEl.classList.add('remembered'); else fuelPlateEl.classList.remove('remembered');
-  }
-  var fuelPersonEl = document.getElementById('fuelPerson');
-  if(fuelPersonEl){
-    if(lastDriver) fuelPersonEl.classList.add('remembered'); else fuelPersonEl.classList.remove('remembered');
-  }
 }
 
 function confirmTankChange(sel){
@@ -894,7 +719,6 @@ function confirmPlateChange(inp){
     lastPlate = newVal;
     if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
     saveCloudPrefs();
-    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     return;
   }
@@ -903,7 +727,6 @@ function confirmPlateChange(inp){
     lastPlate = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
     saveCloudPrefs();
-    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     showToast('默认车牌已改为：' + newVal);
   });
@@ -917,7 +740,6 @@ function confirmDriverChange(inp){
     lastDriver = newVal;
     if(newVal && currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
     saveCloudPrefs();
-    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
     return;
@@ -927,14 +749,13 @@ function confirmDriverChange(inp){
     lastDriver = newVal;
     if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
     saveCloudPrefs();
-    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
     showToast('默认驾驶员已改为：' + newVal);
   });
 }
 
-function updateAdminBarUI(){
+  function updateAdminBarUI(){
   var bar = document.getElementById('adminViewBar');
   var logBtn = document.getElementById('loginLogBtn');
   if(logBtn) logBtn.classList.toggle('hidden', !isAdmin);
@@ -957,7 +778,7 @@ function updateAdminBarUI(){
     selfBtn.className = 'gray';
     allBtn.className = 'orange';
     sel.classList.remove('hidden');
-    hint.textContent = '当前：管理员查看他人/全员数据';
+    hint.textContent = '';
   }
 }
 
@@ -1009,27 +830,22 @@ function populateAdminUserSelect(){
   if(!sel) return;
   var owners = {};
   workData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
-  fuelData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
   overtimeData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
 
-// 账号 → 驾驶员名字 映射
-var ownerNameMap = {};
-workData.forEach(function(x){
-  if(x.ownerPhone && x.driver) ownerNameMap[x.ownerPhone] = x.driver;
-});
-fuelData.forEach(function(x){
-  if(x.ownerPhone && x.person && !ownerNameMap[x.ownerPhone]) ownerNameMap[x.ownerPhone] = x.person;
-});
+  var ownerNameMap = {};
+  workData.forEach(function(x){
+    if(x.ownerPhone && x.driver) ownerNameMap[x.ownerPhone] = x.driver;
+  });
 
-var list = Object.keys(owners).sort();
-sel.innerHTML = '<option value="all">全部人员</option>';
-list.forEach(function(p){
-  var opt = document.createElement('option');
-  opt.value = p;
-  var nm = ownerNameMap[p] || '';
-  opt.textContent = (nm ? nm + '（' + p + '）' : p) + (p === currentPhone ? '（本账号）' : '');
-  sel.appendChild(opt);
-});
+  var list = Object.keys(owners).sort();
+  sel.innerHTML = '<option value="all">全部人员</option>';
+  list.forEach(function(p){
+    var opt = document.createElement('option');
+    opt.value = p;
+    var nm = ownerNameMap[p] || '';
+    opt.textContent = (nm ? nm + '（' + p + '）' : p) + (p === currentPhone ? '（本账号）' : '');
+    sel.appendChild(opt);
+  });
   if(adminUserFilter !== 'all' && !owners[adminUserFilter]){
     adminUserFilter = 'all';
   }
@@ -1116,7 +932,7 @@ async function doLogin(){
 }
 
 function showForgotPassword(){
-  alertModal('本系统账号为纯数字账号（如手机号），未绑定短信/邮箱验证。忘记密码请联系管理员重置。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
+  alertModal('本系统账号为纯数字账号（如手机号），未绑定短信/邮箱验证。忘记密码请联系管理员重置。\n\n管理员操作：登录后点“重置所选账号密码”。\n联系邮箱：752437159@qq.com\n微信：BD6LCT');
 }
 
 async function doRegister(){
@@ -1339,7 +1155,7 @@ async function manualRefreshCloud(){
   }
 }
 
-function mapWorkRow(x){
+ function mapWorkRow(x){
   return {
     id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
     plate: x.plate || '', driver: x.driver || '', trips: 1,
@@ -1348,79 +1164,28 @@ function mapWorkRow(x){
   };
 }
 
-function mapFuelRow(x){
-  return {
-    id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '',
-    plate: x.plate || '', person: x.fuel_person || '', ownerPhone: x.owner_phone || ''
-  };
-}
-
-function mergeRawRows(a, b){
-  var m = {};
-  (a || []).forEach(function(x){ m[x.id] = x; });
-  (b || []).forEach(function(x){ m[x.id] = x; });
-  return Object.keys(m).map(function(k){ return m[k]; });
-}
-
 async function loadAll(){
   if(!ensureDbClient()) return;
   try{
     var viewAll = isAdmin && adminViewMode === 'all';
 
-    var rRes = await dbClient.from('oil_group_rules').select('*').order('start_date',{ascending:true}).order('id',{ascending:true});
-    if(rRes.error) console.error('oil_group_rules:', rRes.error);
-    oilRules = (rRes.data || []).map(function(x){
-      return {
-        id: x.id, ownerPhone: x.owner_phone || '', plate: x.plate || '',
-        driver: x.driver || '', startDate: x.start_date || '', endDate: x.end_date || '',
-        mode: x.mode || 'coop', groupName: x.group_name || '', note: x.note || ''
-      };
-    });
-
     var wq = dbClient.from('work_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
-    var fq = dbClient.from('fuel_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
     var oq = dbClient.from('overtime_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
 
     if(!viewAll){
       wq = wq.eq('owner_phone', currentPhone);
-      fq = fq.eq('owner_phone', currentPhone);
       oq = oq.eq('owner_phone', currentPhone);
     }
 
-    var res = await Promise.all([wq, fq, oq]);
-    var w = res[0], f = res[1], o = res[2];
+    var res = await Promise.all([wq, oq]);
+    var w = res[0], o = res[1];
     if(w.error) console.error(w.error);
-    if(f.error) console.error(f.error);
     if(o.error) console.error(o.error);
 
     workData = (w.data || []).map(mapWorkRow);
-    fuelData = (f.data || []).map(mapFuelRow);
     overtimeData = (o.data || []).map(function(x){
       return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '' };
     });
-
-    if(viewAll){
-      vehicleWorkData = workData.slice();
-      vehicleFuelData = fuelData.slice();
-    } else {
-      var plateSet = {};
-      workData.forEach(function(x){ if(x.plate) plateSet[x.plate] = true; });
-      fuelData.forEach(function(x){ if(x.plate) plateSet[x.plate] = true; });
-      oilRules.forEach(function(r){ if(r.plate) plateSet[r.plate] = true; });
-      var plates = Object.keys(plateSet);
-
-      if(plates.length > 0){
-        var sw = await dbClient.from('work_records').select('*').in('plate', plates).order('date',{ascending:true}).order('id',{ascending:true});
-        var sf = await dbClient.from('fuel_records').select('*').in('plate', plates).order('date',{ascending:true}).order('id',{ascending:true});
-        var mergedW = mergeRawRows(w.data || [], (sw && sw.data) || []);
-        var mergedF = mergeRawRows(f.data || [], (sf && sf.data) || []);
-        vehicleWorkData = mergedW.map(mapWorkRow);
-        vehicleFuelData = mergedF.map(mapFuelRow);
-      } else {
-        vehicleWorkData = workData.slice();
-        vehicleFuelData = fuelData.slice();
-      }
-    }
 
     if(viewAll){
       populateAdminUserSelect();
@@ -1554,7 +1319,6 @@ async function addRecord(){
     lastTank = tank; if(currentPhone) localStorage.setItem(userKey('hengyi_last_tank'), tank);
     saveFrom(from); saveTo(to);
     await saveCloudPrefs();
-    syncFuelDefaultsFromPrefs();
     updateRememberedStyles();
     updateTopGreeting();
 
@@ -1574,146 +1338,6 @@ async function delRecord(id){
   if(!ok) return;
   var viewAll = isAdmin && adminViewMode === 'all';
   var q = dbClient.from('work_records').delete().eq('id', id);
-  if(!viewAll) q = q.eq('owner_phone', currentPhone);
-  var res = await q;
-  if(res.error){ alertModal('删除失败：' + res.error.message); return; }
-  await loadAll();
-  showToast('已删除成功');
-}
-
-function editFuel(id){
-  var f = fuelData.find(function(x){ return x.id === id; });
-  if(!f) return;
-  switchSubTab('fuel');
-  editingFuelId = id;
-  document.getElementById('fuelEditTip').classList.remove('hidden');
-  document.getElementById('fuelSubmitBtn').classList.add('hidden');
-  document.getElementById('fuelOtherBtn').classList.add('hidden');
-  document.getElementById('fuelSaveBtn').classList.remove('hidden');
-  document.getElementById('fuelCancelBtn').classList.remove('hidden');
-  document.getElementById('fuelDate').value = f.date || '';
-  document.getElementById('fuelLiters').value = f.liters || '';
-  document.getElementById('fuelPlate').value = f.plate || '';
-  document.getElementById('fuelPerson').value = f.person || '';
-  document.getElementById('fuelNote').value = f.note || '';
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-function cancelFuelEdit(){
-  editingFuelId = null;
-  document.getElementById('fuelEditTip').classList.add('hidden');
-  document.getElementById('fuelSubmitBtn').classList.remove('hidden');
-  document.getElementById('fuelOtherBtn').classList.remove('hidden');
-  document.getElementById('fuelSaveBtn').classList.add('hidden');
-  document.getElementById('fuelCancelBtn').classList.add('hidden');
-  document.getElementById('fuelDate').value = todayStr();
-  document.getElementById('fuelLiters').value = '';
-  document.getElementById('fuelNote').value = '';
-  syncFuelDefaultsFromPrefs();
-  updateRememberedStyles();
-}
-
-async function saveFuelEdit(){
-  if(editingFuelId === null) return;
-  if(submittingFuel) return;
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-
-  var date = document.getElementById('fuelDate').value;
-  var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
-  var plate = document.getElementById('fuelPlate').value.trim();
-  var person = (document.getElementById('fuelPerson').value || '').trim();
-  var note = document.getElementById('fuelNote').value.trim();
-  if(!date || liters <= 0){ showToast('请填写加油日期和升数'); return; }
-  if(liters < 0){ showToast('加油升数不能为负数！'); return; }
-  if(!person) person = lastDriver || '';
-  if(!person){ showToast('请填写加油人'); return; }
-
-  submittingFuel = true;
-  var btn = document.getElementById('fuelSaveBtn');
-  var oldText = btn.textContent;
-  btn.disabled = true; btn.textContent = '保存中...';
-  try{
-    var viewAll = isAdmin && adminViewMode === 'all';
-    var q = dbClient.from('fuel_records').update({
-      date: date,
-      liters: liters,
-      note: note,
-      plate: plate,
-      fuel_person: person
-    }).eq('id', editingFuelId);
-    if(!viewAll) q = q.eq('owner_phone', currentPhone);
-    var res = await q;
-    if(res.error){ alertModal('修改失败：' + res.error.message); return; }
-    showToast('修改成功');
-    cancelFuelEdit();
-    await loadAll();
-  } finally {
-    submittingFuel = false;
-    btn.disabled = false; btn.textContent = oldText;
-  }
-}
-
-async function addFuel(shiftType){
-  if(submittingFuel) return;
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var date = document.getElementById('fuelDate').value;
-  var liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
-  var plate = document.getElementById('fuelPlate').value.trim();
-  if(!plate && lastPlate) plate = lastPlate;
-  var note = document.getElementById('fuelNote').value.trim();
-  var person = (document.getElementById('fuelPerson').value || '').trim();
-  var otherPerson = (document.getElementById('fuelOtherPerson').value || '').trim();
-
-  if(!date || liters <= 0){ showToast('请填写加油日期和升数'); return; }
-  if(liters < 0){ showToast('加油升数不能为负数！'); return; }
-
-  if(shiftType === 'other'){
-    person = otherPerson;
-    if(!person){ showToast('请填写对班姓名'); return; }
-    if(currentPhone) localStorage.setItem(userKey('hengyi_other_driver'), person);
-  }else{
-    if(!person) person = lastDriver || '';
-    if(!person){ showToast('请填写加油人'); return; }
-    document.getElementById('fuelPerson').value = person;
-  }
-
-  submittingFuel = true;
-  var btn = document.getElementById('fuelSubmitBtn');
-  var btnOther = document.getElementById('fuelOtherBtn');
-  var oldText = btn.textContent;
-  btn.disabled = true;
-  if(btnOther) btnOther.disabled = true;
-  btn.textContent = '提交中...';
-
-  try{
-    var res = await dbClient.from('fuel_records').insert({
-      date: date,
-      liters: liters,
-      note: note,
-      plate: plate,
-      fuel_person: person,
-      owner_phone: currentPhone
-    });
-    if(res.error){ alertModal('保存失败：' + res.error.message); return; }
-
-    document.getElementById('fuelLiters').value = '';
-    document.getElementById('fuelNote').value = '';
-    await loadAll();
-    showToast('已上传成功');
-  } finally {
-    submittingFuel = false;
-    btn.disabled = false;
-    if(btnOther) btnOther.disabled = false;
-    btn.textContent = oldText;
-  }
-}
-
-async function delFuel(id){
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var ok = await confirmModal('确认删除这条加油记录吗？');
-  if(!ok) return;
-  var viewAll = isAdmin && adminViewMode === 'all';
-  var q = dbClient.from('fuel_records').delete().eq('id', id);
   if(!viewAll) q = q.eq('owner_phone', currentPhone);
   var res = await q;
   if(res.error){ alertModal('删除失败：' + res.error.message); return; }
@@ -1824,138 +1448,6 @@ async function delOvertime(id){
   showToast('已删除成功');
 }
 
-function editOilRule(id){
-  var r = oilRules.find(function(x){ return x.id === id; });
-  if(!r) return;
-  switchSubTab('group');
-  editingRuleId = id;
-  document.getElementById('ruleEditTip').classList.remove('hidden');
-  document.getElementById('ruleSubmitBtn').classList.add('hidden');
-  document.getElementById('ruleSaveBtn').classList.remove('hidden');
-  document.getElementById('ruleCancelBtn').classList.remove('hidden');
-  document.getElementById('rulePlate').value = r.plate || '';
-  document.getElementById('ruleDriver').value = r.driver || '';
-  document.getElementById('ruleStart').value = r.startDate || '';
-  document.getElementById('ruleEnd').value = r.endDate || '';
-  document.getElementById('ruleMode').value = r.mode || 'coop';
-  document.getElementById('ruleGroupName').value = r.groupName || '';
-  document.getElementById('ruleNote').value = r.note || '';
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-function cancelOilRuleEdit(){
-  editingRuleId = null;
-  document.getElementById('ruleEditTip').classList.add('hidden');
-  document.getElementById('ruleSubmitBtn').classList.remove('hidden');
-  document.getElementById('ruleSaveBtn').classList.add('hidden');
-  document.getElementById('ruleCancelBtn').classList.add('hidden');
-  document.getElementById('rulePlate').value = '';
-  document.getElementById('ruleDriver').value = '';
-  document.getElementById('ruleStart').value = todayStr();
-  document.getElementById('ruleEnd').value = '';
-  document.getElementById('ruleMode').value = 'coop';
-  document.getElementById('ruleGroupName').value = '';
-  document.getElementById('ruleNote').value = '';
-}
-
-async function addOilRule(){
-  if(submittingRule) return;
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var plate = document.getElementById('rulePlate').value.trim();
-  var driver = document.getElementById('ruleDriver').value.trim();
-  var startDate = document.getElementById('ruleStart').value;
-  var endDate = document.getElementById('ruleEnd').value;
-  var mode = document.getElementById('ruleMode').value;
-  var groupName = document.getElementById('ruleGroupName').value.trim();
-  var note = document.getElementById('ruleNote').value.trim();
-
-  if(!plate){ showToast('请填写车牌号'); return; }
-  if(!startDate){ showToast('请选择生效开始日期'); return; }
-  if(endDate && endDate < startDate){ showToast('结束日期不能早于开始日期'); return; }
-  if(mode === 'coop' && !groupName) groupName = plate + '合油组';
-
-  submittingRule = true;
-  var btn = document.getElementById('ruleSubmitBtn');
-  var oldText = btn.textContent;
-  btn.disabled = true; btn.textContent = '提交中...';
-  try{
-    var res = await dbClient.from('oil_group_rules').insert({
-      owner_phone: currentPhone,
-      plate: plate,
-      driver: driver,
-      start_date: startDate,
-      end_date: endDate || null,
-      mode: mode,
-      group_name: groupName,
-      note: note
-    });
-    if(res.error){ alertModal('保存失败：' + res.error.message); return; }
-    showToast('合油/换车规则已添加');
-    cancelOilRuleEdit();
-    await loadAll();
-  } finally {
-    submittingRule = false;
-    btn.disabled = false; btn.textContent = oldText;
-  }
-}
-
-async function saveOilRule(){
-  if(editingRuleId === null) return;
-  if(submittingRule) return;
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var plate = document.getElementById('rulePlate').value.trim();
-  var driver = document.getElementById('ruleDriver').value.trim();
-  var startDate = document.getElementById('ruleStart').value;
-  var endDate = document.getElementById('ruleEnd').value;
-  var mode = document.getElementById('ruleMode').value;
-  var groupName = document.getElementById('ruleGroupName').value.trim();
-  var note = document.getElementById('ruleNote').value.trim();
-
-  if(!plate){ showToast('请填写车牌号'); return; }
-  if(!startDate){ showToast('请选择生效开始日期'); return; }
-  if(endDate && endDate < startDate){ showToast('结束日期不能早于开始日期'); return; }
-  if(mode === 'coop' && !groupName) groupName = plate + '合油组';
-
-  submittingRule = true;
-  var btn = document.getElementById('ruleSaveBtn');
-  var oldText = btn.textContent;
-  btn.disabled = true; btn.textContent = '保存中...';
-  try{
-    var viewAll = isAdmin && adminViewMode === 'all';
-    var q = dbClient.from('oil_group_rules').update({
-      plate: plate,
-      driver: driver,
-      start_date: startDate,
-      end_date: endDate || null,
-      mode: mode,
-      group_name: groupName,
-      note: note
-    }).eq('id', editingRuleId);
-    if(!viewAll) q = q.eq('owner_phone', currentPhone);
-    var res = await q;
-    if(res.error){ alertModal('修改失败：' + res.error.message); return; }
-    showToast('修改成功');
-    cancelOilRuleEdit();
-    await loadAll();
-  } finally {
-    submittingRule = false;
-    btn.disabled = false; btn.textContent = oldText;
-  }
-}
-
-async function delOilRule(id){
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var ok = await confirmModal('确认删除这条合油/换车规则吗？');
-  if(!ok) return;
-  var viewAll = isAdmin && adminViewMode === 'all';
-  var q = dbClient.from('oil_group_rules').delete().eq('id', id);
-  if(!viewAll) q = q.eq('owner_phone', currentPhone);
-  var res = await q;
-  if(res.error){ alertModal('删除失败：' + res.error.message); return; }
-  await loadAll();
-  showToast('已删除成功');
-}
-
 async function clearAll(){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var viewAll = isAdmin && adminViewMode === 'all';
@@ -1965,7 +1457,7 @@ async function clearAll(){
   }
 
   if(viewAll && adminUserFilter === 'all'){
-    if(!confirm('警告：当前是管理员“全部人员”视图，将清空所有用户的工作、加油和加班记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
+    if(!confirm('警告：当前是管理员“全部人员”视图，将清空所有用户的工作和加班记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
     var input = prompt('第2次确认：请输入“清空全部”四个字：');
     if(input === null) return;
     if(input.trim() !== '清空全部'){ showToast('输入不正确，已取消清空'); return; }
@@ -1973,12 +1465,10 @@ async function clearAll(){
 
     var r1 = await dbClient.from('work_records').delete().neq('id', 0);
     if(r1.error){ alertModal('清空失败：' + r1.error.message); return; }
-    var r2 = await dbClient.from('fuel_records').delete().neq('id', 0);
-    if(r2.error){ alertModal('清空失败：' + r2.error.message); return; }
     var r3 = await dbClient.from('overtime_records').delete().neq('id', 0);
     if(r3.error){ alertModal('清空失败：' + r3.error.message); return; }
   }else{
-    if(!confirm('警告：将清空账号 ' + targetOwner + ' 的全部工作、加油和加班记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
+    if(!confirm('警告：将清空账号 ' + targetOwner + ' 的全部工作和加班记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
     var input2 = prompt('第2次确认：请输入“清空”两个字：');
     if(input2 === null) return;
     if(input2.trim() !== '清空'){ showToast('输入不正确，已取消清空'); return; }
@@ -1986,18 +1476,11 @@ async function clearAll(){
 
     var r1 = await dbClient.from('work_records').delete().eq('owner_phone', targetOwner);
     if(r1.error){ alertModal('清空失败：' + r1.error.message); return; }
-    var r2 = await dbClient.from('fuel_records').delete().eq('owner_phone', targetOwner);
-    if(r2.error){ alertModal('清空失败：' + r2.error.message); return; }
     var r3 = await dbClient.from('overtime_records').delete().eq('owner_phone', targetOwner);
     if(r3.error){ alertModal('清空失败：' + r3.error.message); return; }
   }
   showToast('已清空成功');
   await loadAll();
-}
-
-function saveOilPrice(v){
-  var n = parseFloat(v) || 0;
-  localStorage.setItem(OIL_PRICE_KEY, String(n));
 }
 
 function settlePeriod(dateStr){
@@ -2033,75 +1516,13 @@ function getSubsidy(from, to){
   return 0;
 }
 
-function getStdFuel(tank, from, to){
-  var base39 = {
-    '逸盛': {'高新':94, '聚合物':94, '双兔':93, '逸通':89, '恒鸣':84},
-    '新材料': {'高新':88, '聚合物':88, '双兔':87, '逸通':83, '恒鸣':79}
-  };
-  var v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
-  if(String(tank || '39') === '45') v = Math.max(0, v - 3);
-  return v;
-}
-
 function cmpDateId(a, b){
   var d = String(a.date || '').localeCompare(String(b.date || ''));
   if(d !== 0) return d;
   return (Number(a.id) || 0) - (Number(b.id) || 0);
 }
 
-function matchRuleForWork(r, rules){
-  if(!r || !r.plate) return null;
-  var date = String(r.date || '').slice(0, 10);
-  var candidates = rules.filter(function(rule){
-    if(!rule.plate || rule.plate !== r.plate) return false;
-    if(rule.startDate && date < rule.startDate) return false;
-    if(rule.endDate && date > rule.endDate) return false;
-    return true;
-  });
-  if(candidates.length > 1){
-    var byDriver = candidates.filter(function(rule){
-      return rule.driver && r.driver && rule.driver === r.driver;
-    });
-    if(byDriver.length) candidates = byDriver;
-  }
-  if(!candidates.length) return null;
-  candidates.sort(function(a,b){
-    return String(b.startDate||'').localeCompare(String(a.startDate||'')) || (Number(b.id)||0)-(Number(a.id)||0);
-  });
-  return candidates[0];
-}
-
-function matchRuleForFuel(f, rules){
-  if(!f || !f.plate) return null;
-  var date = String(f.date || '').slice(0, 10);
-  var candidates = rules.filter(function(rule){
-    if(!rule.plate || rule.plate !== f.plate) return false;
-    if(rule.startDate && date < rule.startDate) return false;
-    if(rule.endDate && date > rule.endDate) return false;
-    return true;
-  });
-  if(!candidates.length) return null;
-  candidates.sort(function(a,b){
-    return String(b.startDate||'').localeCompare(String(a.startDate||'')) || (Number(b.id)||0)-(Number(a.id)||0);
-  });
-  return candidates[0];
-}
-
-function resolveSoloFuelOwner(f, workPeriodList){
-  var matched = {};
-  if(f.plate){
-    workPeriodList.forEach(function(r){
-      if(r.plate === f.plate && r.driver && f.person && r.driver === f.person && r.ownerPhone){
-        matched[r.ownerPhone] = (matched[r.ownerPhone] || 0) + 1;
-      }
-    });
-  }
-  var keys = Object.keys(matched);
-  if(keys.length === 1) return keys[0];
-  return f.ownerPhone || '';
-}
-
-function render(){
+  function render(){
   var showOwnerCol = isAdmin && adminViewMode === 'all';
 
   document.querySelectorAll('th.col-owner').forEach(function(th){
@@ -2109,21 +1530,15 @@ function render(){
   });
 
   var baseWork = workData.slice();
-  var baseFuel = fuelData.slice();
   var baseOvertime = overtimeData.slice();
 
   if(isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all'){
     baseWork = baseWork.filter(function(x){ return x.ownerPhone === adminUserFilter; });
-    baseFuel = baseFuel.filter(function(x){ return x.ownerPhone === adminUserFilter; });
     baseOvertime = baseOvertime.filter(function(x){ return x.ownerPhone === adminUserFilter; });
   }
 
   var allWork = baseWork.slice().sort(cmpDateId);
-  var allFuel = baseFuel.slice().sort(cmpDateId);
   var allOvertime = baseOvertime.slice().sort(cmpDateId);
-
-  var allVWork = vehicleWorkData.slice().sort(cmpDateId);
-  var allVFuel = vehicleFuelData.slice().sort(cmpDateId);
 
   var currentPeriod = settlePeriod(todayStr());
   var periodEl = document.getElementById('periodFilter');
@@ -2133,7 +1548,6 @@ function render(){
     periodEl.innerHTML = '<option value="current">当前月结周期（' + currentPeriod + '月结）</option><option value="all">全部</option>';
     var allPeriods = {};
     allWork.forEach(function(r){ allPeriods[settlePeriod(r.date)] = true; });
-    allFuel.forEach(function(f){ allPeriods[settlePeriod(f.date)] = true; });
     allOvertime.forEach(function(o){ allPeriods[settlePeriod(o.date)] = true; });
 
     Object.keys(allPeriods).sort(function(a,b){ return b.localeCompare(a); }).forEach(function(p){
@@ -2157,34 +1571,15 @@ function render(){
   var data = targetPeriod
     ? allWork.filter(function(r){ return settlePeriod(r.date) === targetPeriod; })
     : allWork;
-  var fuel = targetPeriod
-    ? allFuel.filter(function(f){ return settlePeriod(f.date) === targetPeriod; })
-    : allFuel;
   var overtime = targetPeriod
     ? allOvertime.filter(function(o){ return settlePeriod(o.date) === targetPeriod; })
     : allOvertime;
 
   var ownerCls = showOwnerCol ? 'col-owner' : 'col-owner hidden';
 
-  var fuelBody = document.querySelector('#fuelTable tbody');
-  fuelBody.innerHTML = '';
-  fuel.forEach(function(f){
-    var tr = document.createElement('tr');
-    tr.innerHTML = '<td class="' + ownerCls + '">' + esc(f.ownerPhone || '-') + '</td>' +
-      '<td>' + esc(f.date) + '</td>' +
-      '<td>' + esc(f.plate || '-') + '</td>' +
-      '<td>' + esc(f.person || '-') + '</td>' +
-      '<td>' + Number(f.liters).toFixed(2) + '</td>' +
-      '<td>' + esc(f.note || '-') + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">编辑</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delFuel(' + f.id + ')">删除</button></td>';
-    fuelBody.appendChild(tr);
-  });
-
   var tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
   data.forEach(function(r, index){
-    var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
     var tr = document.createElement('tr');
     tr.innerHTML = '<td>' + (index + 1) + '</td>' +
       '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
@@ -2196,7 +1591,6 @@ function render(){
       '<td>' + esc(r.driver || '-') + '</td>' +
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
-      '<td>' + stdFuel.toFixed(1) + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
     tbody.appendChild(tr);
@@ -2214,36 +1608,6 @@ function render(){
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOvertime(' + o.id + ')">编辑</button>' +
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOvertime(' + o.id + ')">删除</button></td>';
     otBody.appendChild(tr);
-  });
-
-  var ruleBody = document.querySelector('#oilRuleTable tbody');
-  ruleBody.innerHTML = '';
-  var myPlateSet = {};
-  allWork.forEach(function(r){ if(r.plate) myPlateSet[r.plate] = true; });
-  allFuel.forEach(function(f){ if(f.plate) myPlateSet[f.plate] = true; });
-
-  var visibleRules = oilRules.filter(function(rule){
-    if(isAdmin && adminViewMode === 'all') return true;
-    if(rule.ownerPhone === currentPhone) return true;
-    return rule.plate && myPlateSet[rule.plate];
-  });
-
-  visibleRules.forEach(function(rule){
-    var tr = document.createElement('tr');
-    var modeText = rule.mode === 'coop' ? '合油组' : '个人组';
-    var endText = rule.endDate || '持续';
-    tr.innerHTML =
-      '<td>' + esc(rule.ownerPhone || '-') + '</td>' +
-      '<td>' + esc(rule.plate || '-') + '</td>' +
-      '<td>' + esc(rule.driver || '全部') + '</td>' +
-      '<td>' + esc(rule.startDate || '-') + '</td>' +
-      '<td>' + esc(endText) + '</td>' +
-      '<td>' + modeText + '</td>' +
-      '<td>' + esc(rule.groupName || '-') + '</td>' +
-      '<td>' + esc(rule.note || '-') + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">编辑</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button></td>';
-    ruleBody.appendChild(tr);
   });
 
   var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
@@ -2297,214 +1661,18 @@ function render(){
     sumBody.appendChild(tr);
   });
 
-  var fuelMap = {};
-  data.forEach(function(r){
-    var period = settlePeriod(r.date);
-    var owner = r.ownerPhone || '';
-    var key = period + '||' + owner;
-    if(!fuelMap[key]) fuelMap[key] = {period:period, owner:owner, trips:0, stdFuel:0, actualFuel:0};
-    fuelMap[key].trips += Number(r.trips || 1);
-    fuelMap[key].stdFuel += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-  });
-  fuel.forEach(function(f){
-    var period = settlePeriod(f.date);
-    var owner = f.ownerPhone || '';
-    var key = period + '||' + owner;
-    if(!fuelMap[key]) fuelMap[key] = {period:period, owner:owner, trips:0, stdFuel:0, actualFuel:0};
-    fuelMap[key].actualFuel += Number(f.liters);
-  });
-
   var fuelSumBody = document.querySelector('#fuelSumTable tbody');
   fuelSumBody.innerHTML = '';
-
-  Object.values(fuelMap).sort(function(a,b){
-    return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner);
-  }).forEach(function(s){
-    var actual = s.actualFuel || 0;
-    var diff = s.stdFuel - actual;
-    var diffClass = diff > 0 ? 'positive' : 'negative';
-    var diffSign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
+  Object.keys(periodOwnerTrips).sort().forEach(function(poKey){
+    var parts = poKey.split('||');
+    var period = parts[0] || '';
+    var owner = parts[1] || '';
+    var trips = periodOwnerTrips[poKey] || 0;
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
-      '<td>' + esc(s.period) + '月结</td>' +
-      '<td>' + s.trips + '</td>' +
-      '<td>' + s.stdFuel.toFixed(1) + '</td>' +
-      '<td>' + actual.toFixed(1) + '</td>' +
-      '<td class="' + diffClass + '">' + diffSign + Math.abs(diff).toFixed(1) + '</td>';
+    tr.innerHTML = '<td class="' + ownerCls + '">' + esc(owner || '-') + '</td>' +
+      '<td>' + esc(period) + '月结</td>' +
+      '<td>' + trips + '</td>';
     fuelSumBody.appendChild(tr);
-  });
-
-  var personFuelMap = {};
-  fuel.forEach(function(f){
-    var period = settlePeriod(f.date);
-    var owner = f.ownerPhone || '';
-    var person = f.person || '未填';
-    var key = period + '||' + owner + '||' + person;
-    if(!personFuelMap[key]){
-      personFuelMap[key] = {period:period, owner:owner, person:person, count:0, liters:0, notes:[]};
-    }
-    personFuelMap[key].count += 1;
-    personFuelMap[key].liters += Number(f.liters || 0);
-    if(f.note) personFuelMap[key].notes.push(f.note);
-  });
-
-  var pfBody = document.querySelector('#personFuelTable tbody');
-  pfBody.innerHTML = '';
-  Object.values(personFuelMap).sort(function(a,b){
-    return a.period.localeCompare(b.period) || a.owner.localeCompare(b.owner) || a.person.localeCompare(b.person);
-  }).forEach(function(s){
-    var tr = document.createElement('tr');
-    tr.innerHTML = '<td class="' + ownerCls + '">' + esc(s.owner || '-') + '</td>' +
-      '<td>' + esc(s.period) + '月结</td>' +
-      '<td>' + esc(s.person) + '</td>' +
-      '<td>' + s.count + '</td>' +
-      '<td>' + s.liters.toFixed(1) + '</td>' +
-      '<td style="white-space:normal">' + esc(s.notes.length ? s.notes.join('；') : '-') + '</td>';
-    pfBody.appendChild(tr);
-  });
-
-  // ===== 油耗分摊：合油组按整车总账、按趟数比例分摊；个人组自己承担 =====
-  var vWorkPeriod = targetPeriod
-    ? allVWork.filter(function(r){ return settlePeriod(r.date) === targetPeriod; })
-    : allVWork;
-  var vFuelPeriod = targetPeriod
-    ? allVFuel.filter(function(f){ return settlePeriod(f.date) === targetPeriod; })
-    : allVFuel;
-
-  var coopPools = {};
-  var soloTrips = {};
-  var soloStd = {};
-  var periodDiffByOwner = {};
-
-  vWorkPeriod.forEach(function(r){
-    var period = settlePeriod(r.date);
-    var owner = r.ownerPhone || '';
-    var driverName = r.driver || owner;
-    var std = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    var rule = matchRuleForWork(r, oilRules);
-
-    if(rule && rule.mode === 'coop'){
-      var gname = rule.groupName || ((r.plate || '') + '合油组');
-      var poolKey = period + '||' + (r.plate || '') + '||' + gname + '||' + (rule.startDate || '') + '~' + (rule.endDate || '');
-      if(!coopPools[poolKey]){
-        coopPools[poolKey] = {
-          key: poolKey, period: period, plate: r.plate || '', groupName: gname,
-          startDate: rule.startDate || '', endDate: rule.endDate || '',
-          trips: 0, stdFuel: 0, actualFuel: 0, drivers: {}
-        };
-      }
-      var p = coopPools[poolKey];
-      p.trips += 1;
-      p.stdFuel += std;
-      var dkey = owner || driverName || '未填';
-      if(!p.drivers[dkey]) p.drivers[dkey] = { owner: owner, name: driverName, trips: 0, stdFuel: 0 };
-      p.drivers[dkey].trips += 1;
-      p.drivers[dkey].stdFuel += std;
-    } else {
-      var skey = period + '||' + owner;
-      if(!soloTrips[skey]){ soloTrips[skey] = 0; soloStd[skey] = 0; }
-      soloTrips[skey] += 1;
-      soloStd[skey] += std;
-    }
-  });
-
-  var soloActual = {};
-  vFuelPeriod.forEach(function(f){
-    var period = settlePeriod(f.date);
-    var plate = f.plate || '';
-    var rule = matchRuleForFuel(f, oilRules);
-
-    if(rule && rule.mode === 'coop'){
-      var gname = rule.groupName || (plate + '合油组');
-      var poolKey = period + '||' + plate + '||' + gname + '||' + (rule.startDate || '') + '~' + (rule.endDate || '');
-      if(!coopPools[poolKey]){
-        coopPools[poolKey] = {
-          key: poolKey, period: period, plate: plate, groupName: gname,
-          startDate: rule.startDate || '', endDate: rule.endDate || '',
-          trips: 0, stdFuel: 0, actualFuel: 0, drivers: {}
-        };
-      }
-      coopPools[poolKey].actualFuel += Number(f.liters || 0);
-    } else {
-      var targetOwner = resolveSoloFuelOwner(f, vWorkPeriod);
-      var skey = period + '||' + targetOwner;
-      if(!soloActual[skey]) soloActual[skey] = 0;
-      soloActual[skey] += Number(f.liters || 0);
-    }
-  });
-
-  var poolRows = [];
-
-  Object.values(coopPools).forEach(function(p){
-    p.diff = p.stdFuel - p.actualFuel;
-    var shares = [];
-    if(p.trips > 0){
-      Object.keys(p.drivers).forEach(function(dkey){
-        var d = p.drivers[dkey];
-        var ratio = p.trips ? d.trips / p.trips : 0;
-        var alloc = p.diff * ratio;
-        var owner = d.owner || dkey;
-        if(owner){
-          var pk = p.period + '||' + owner;
-          periodDiffByOwner[pk] = (periodDiffByOwner[pk] || 0) + alloc;
-        }
-        shares.push({ name: d.name, owner: owner, trips: d.trips, ratio: ratio, alloc: alloc });
-      });
-    }
-    poolRows.push({
-      period: p.period, plate: p.plate, groupName: p.groupName,
-      startDate: p.startDate, endDate: p.endDate,
-      trips: p.trips, stdFuel: p.stdFuel, actualFuel: p.actualFuel, diff: p.diff, shares: shares
-    });
-  });
-
-  Object.keys(soloTrips).forEach(function(skey){
-    var std = soloStd[skey] || 0;
-    var act = soloActual[skey] || 0;
-    periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) + (std - act);
-    var parts = skey.split('||');
-    poolRows.push({
-      period: parts[0] || '', plate: '', groupName: '个人组',
-      startDate: '', endDate: '', trips: soloTrips[skey] || 0,
-      stdFuel: std, actualFuel: act, diff: std - act, shares: []
-    });
-  });
-
-  Object.keys(soloActual).forEach(function(skey){
-    if(!(skey in soloTrips)){
-      var act = soloActual[skey] || 0;
-      periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) - act;
-      var parts = skey.split('||');
-      poolRows.push({
-        period: parts[0] || '', plate: '', groupName: '个人组',
-        startDate: '', endDate: '', trips: 0,
-        stdFuel: 0, actualFuel: act, diff: -act, shares: []
-      });
-    }
-  });
-
-  var gfBody = document.querySelector('#groupFuelSumTable tbody');
-  gfBody.innerHTML = '';
-  poolRows.sort(function(a,b){
-    return String(a.period).localeCompare(String(b.period)) || String(a.plate).localeCompare(String(b.plate)) || String(a.groupName).localeCompare(String(b.groupName));
-  }).forEach(function(p){
-    var diffClass = p.diff > 0 ? 'positive' : (p.diff < 0 ? 'negative' : '');
-    var diffSign = p.diff > 0 ? '+' : (p.diff < 0 ? '-' : '');
-    var shareText = p.shares.map(function(s){
-      return (s.name || s.owner || '未知') + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
-    }).join('；') || '-';
-    var dateText = (p.startDate || '') + (p.endDate ? '~' + p.endDate : (p.startDate ? '~持续' : ''));
-    var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + esc(p.period) + '月结</td>' +
-      '<td>' + esc(p.plate || '-') + '</td>' +
-      '<td>' + esc(p.groupName || '-') + '</td>' +
-      '<td>' + esc(dateText || '-') + '</td>' +
-      '<td>' + p.trips + '</td>' +
-      '<td>' + p.stdFuel.toFixed(1) + '</td>' +
-      '<td>' + p.actualFuel.toFixed(1) + '</td>' +
-      '<td class="' + diffClass + '">' + diffSign + Math.abs(p.diff).toFixed(1) + '</td>' +
-      '<td style="white-space:normal;text-align:left">' + esc(shareText) + '</td>';
-    gfBody.appendChild(tr);
   });
 
   var overtimeByPeriodOwner = {};
@@ -2519,81 +1687,11 @@ function render(){
 
   var fixedSubsidy = 200 + 50;
   var totalDeduction = 560 + 140 + 35 + 310;
-  var oilUnitPrice = parseFloat(localStorage.getItem(OIL_PRICE_KEY) || '0') || 0;
-
-  // ===== 全年油耗分摊盈亏（个人口径，合油按趟数比例） =====
-  var nowD0 = new Date();
-  var ny0 = nowD0.getFullYear(), nm0 = nowD0.getMonth() + 1, nd0 = nowD0.getDate();
-  var settleEndYear = (nm0 === 12 && nd0 >= 25) ? (ny0 + 1) : ny0;
-  var settleStart = (settleEndYear - 1) + '-12-25';
-  var settleEnd = settleEndYear + '-12-24';
-
-  var yWork = allVWork.filter(function(r){ return r.date && r.date >= settleStart && r.date <= settleEnd; });
-  var yFuel = allVFuel.filter(function(f){ return f.date && f.date >= settleStart && f.date <= settleEnd; });
-
-  var yCoopPools = {}, ySoloTrips = {}, ySoloStd = {}, yearDiffByOwner = {};
-
-  yWork.forEach(function(r){
-    var owner = r.ownerPhone || '';
-    var driverName = r.driver || owner;
-    var std = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    var rule = matchRuleForWork(r, oilRules);
-    if(rule && rule.mode === 'coop'){
-      var gname = rule.groupName || ((r.plate || '') + '合油组');
-      var poolKey = (r.plate || '') + '||' + gname + '||' + (rule.startDate || '') + '~' + (rule.endDate || '');
-      if(!yCoopPools[poolKey]) yCoopPools[poolKey] = {trips:0, stdFuel:0, actualFuel:0, drivers:{}};
-      var p = yCoopPools[poolKey];
-      p.trips += 1; p.stdFuel += std;
-      var dkey = owner || driverName || '未填';
-      if(!p.drivers[dkey]) p.drivers[dkey] = {owner:owner, name:driverName, trips:0};
-      p.drivers[dkey].trips += 1;
-    } else {
-      var skey = owner;
-      if(!ySoloTrips[skey]){ ySoloTrips[skey] = 0; ySoloStd[skey] = 0; }
-      ySoloTrips[skey] += 1; ySoloStd[skey] += std;
-    }
-  });
-
-  var ySoloActual = {};
-  yFuel.forEach(function(f){
-    var plate = f.plate || '';
-    var rule = matchRuleForFuel(f, oilRules);
-    if(rule && rule.mode === 'coop'){
-      var gname = rule.groupName || (plate + '合油组');
-      var poolKey = plate + '||' + gname + '||' + (rule.startDate || '') + '~' + (rule.endDate || '');
-      if(!yCoopPools[poolKey]) yCoopPools[poolKey] = {trips:0, stdFuel:0, actualFuel:0, drivers:{}};
-      yCoopPools[poolKey].actualFuel += Number(f.liters || 0);
-    } else {
-      var to = resolveSoloFuelOwner(f, yWork);
-      if(!ySoloActual[to]) ySoloActual[to] = 0;
-      ySoloActual[to] += Number(f.liters || 0);
-    }
-  });
-
-  Object.keys(yCoopPools).forEach(function(pk){
-    var p = yCoopPools[pk];
-    var diff = p.stdFuel - p.actualFuel;
-    Object.keys(p.drivers).forEach(function(dk){
-      var d = p.drivers[dk];
-      var ratio = p.trips ? d.trips / p.trips : 0;
-      var owner = d.owner || dk;
-      if(owner) yearDiffByOwner[owner] = (yearDiffByOwner[owner] || 0) + diff * ratio;
-    });
-  });
-  Object.keys(ySoloTrips).forEach(function(owner){
-    yearDiffByOwner[owner] = (yearDiffByOwner[owner] || 0) + (ySoloStd[owner] - (ySoloActual[owner] || 0));
-  });
-  Object.keys(ySoloActual).forEach(function(owner){
-    if(!(owner in ySoloTrips)){
-      yearDiffByOwner[owner] = (yearDiffByOwner[owner] || 0) - (ySoloActual[owner] || 0);
-    }
-  });
 
   var payKeys = {};
   Object.keys(periodOwnerTonWage).forEach(function(k){ payKeys[k] = true; });
   Object.keys(overtimeByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
   Object.keys(bonusByPeriodOwner).forEach(function(k){ payKeys[k] = true; });
-  Object.keys(periodDiffByOwner).forEach(function(k){ payKeys[k] = true; });
 
   if(showOwnerCol && adminUserFilter !== 'all'){
     Object.keys(payKeys).forEach(function(k){
@@ -2604,39 +1702,20 @@ function render(){
 
   var payBody = document.querySelector('#payTable tbody');
   payBody.innerHTML = '';
-  var totalGross = 0, totalNet = 0, totalOilPay = 0;
+  var totalGross = 0, totalNet = 0;
 
   Object.keys(payKeys).sort().forEach(function(key){
-    
     var parts = key.split('||');
     var period = parts[0] || '';
     var owner = parts[1] || '';
     var tonAndSub = periodOwnerTonWage[key] || 0;
     var ot = overtimeByPeriodOwner[key] || 0;
     var bonus = bonusByPeriodOwner[key] || 0;
-    var oilDiff = periodDiffByOwner[key] || 0;
-
-    // 油耗奖惩：只在12月结周期（11月25日～12月24日）结算全年累计盈亏
-// 油耗奖惩：只在12月结周期结算，只扣超油，省油不给钱
-var isSettleMonth = (String(period).split('-')[1] === '12');
-var oilPay = 0;
-if(isSettleMonth){
-  var yearDiffForOwner = yearDiffByOwner[owner] || 0;
-  if(yearDiffForOwner < 0){
-    oilPay = yearDiffForOwner * oilUnitPrice;
-  }
-}
 
     var gross = tonAndSub + fixedSubsidy + ot + bonus;
-    var net = gross - totalDeduction + oilPay;
+    var net = gross - totalDeduction;
     totalGross += gross;
     totalNet += net;
-    totalOilPay += oilPay;
-
-    var oilDiffText = (oilDiff > 0 ? '+' : '') + oilDiff.toFixed(1);
-    var oilDiffClass = oilDiff > 0 ? 'positive' : (oilDiff < 0 ? 'negative' : '');
-    var oilPayText = (oilPay > 0 ? '+' : '') + oilPay.toFixed(2);
-    var oilPayClass = oilPay > 0 ? 'positive' : (oilPay < 0 ? 'negative' : '');
 
     var tr = document.createElement('tr');
     tr.innerHTML = '<td class="' + ownerCls + '">' + esc(owner || '-') + '</td>' +
@@ -2646,68 +1725,23 @@ if(isSettleMonth){
       '<td>' + ot.toFixed(2) + '</td>' +
       '<td>' + bonus.toFixed(2) + '</td>' +
       '<td><b>' + gross.toFixed(2) + '</b></td>' +
-      '<td class="' + oilDiffClass + '">' + oilDiffText + '</td>' +
-      '<td class="' + oilPayClass + '">' + oilPayText + '</td>' +
       '<td>-' + totalDeduction.toFixed(2) + '</td>' +
       '<td><b style="color:#d9363e">' + net.toFixed(2) + '</b></td>';
     payBody.appendChild(tr);
   });
 
-  var yearStartText = (settleEndYear - 1) + '年12月25日';
-  var yearEndText = settleEndYear + '年12月24日';
-
-  var viewOwners = {};
-  if(showOwnerCol && adminUserFilter !== 'all'){
-    viewOwners[adminUserFilter] = true;
-  } else {
-    Object.keys(yearDiffByOwner).forEach(function(o){ viewOwners[o] = true; });
-    Object.keys(periodDiffByOwner).forEach(function(k){
-      var o = (k.split('||')[1] || '');
-      if(o) viewOwners[o] = true;
-    });
-  }
-
-  var yearDiff = 0;
-  Object.keys(viewOwners).forEach(function(o){ yearDiff += (yearDiffByOwner[o] || 0); });
-
-  var yearStd = 0, yearActual = 0;
-  allVWork.forEach(function(r){
-    if(r.date && r.date >= settleStart && r.date <= settleEnd){
-      yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    }
-  });
-  allVFuel.forEach(function(f){
-    if(f.date && f.date >= settleStart && f.date <= settleEnd){
-      yearActual += Number(f.liters || 0);
-    }
-  });
-
-  var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
-  var yearSign = yearDiff > 0 ? '+' : (yearDiff < 0 ? '-' : '');
-
   document.getElementById('totalBox').innerHTML =
      '<b>应发合计：' + totalGross.toFixed(2) + ' 元</b>　' +
-     '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b>　' +
-     '<b>油耗奖惩合计：' + totalOilPay.toFixed(2) + ' 元</b><br>' +
-     '全年标准给油（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
-     '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
-     '全年累计节油：<b class="' + yearDiffClass + '">' + yearSign + Math.abs(yearDiff).toFixed(1) + ' L</b>' +
-     '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；34趟门槛按个人当月总趟数计算；合油车按整车总账、按趟数比例分摊；油耗折算单价当前为 ' + oilUnitPrice.toFixed(2) + ' 元/L（为0时不影响实发）。</div>';
+     '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b>' +
+     '<div class="hint">计价方式：' + (calcType === 'load' ? '默认按装货重量' : '按卸货重量') + '；月结周期：上月25日～本月24日；固定补贴250元，五险一金个人扣款1045元；34趟门槛按个人当月总趟数计算。</div>';
 }
+
 document.getElementById('date').value = todayStr();
-document.getElementById('fuelDate').value = todayStr();
 document.getElementById('overtimeDate').value = todayStr();
-document.getElementById('ruleStart').value = todayStr();
-var oilPriceEl = document.getElementById('oilPrice');
-if(oilPriceEl){
-  oilPriceEl.value = localStorage.getItem(OIL_PRICE_KEY) || '0';
-}
 
 loadUserPrefs();
 syncInputsFromPrefs();
 
-var ruleDriverEl = document.getElementById('ruleDriver');
-if(ruleDriverEl) ruleDriverEl.placeholder = '如 ' + (lastDriver || currentPhone || '') + '，可留空';
 loadSupabaseScript(function(ok){
   if(ok){
     dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
