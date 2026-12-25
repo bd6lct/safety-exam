@@ -1007,9 +1007,75 @@ function switchAdminView(mode){
 function changeAdminUserFilter(val){
   adminUserFilter = val;
   updateAdminBarUI();
+  if(val && val !== 'all' && val !== currentPhone){
+    loadOtherUserPrefs(val);
+  }
   render();
 }
 
+  async function loadOtherUserPrefs(phone){
+  if(!phone) return;
+  if(!ensureDbClient()) return;
+  try{
+    var res = await dbClient.rpc('get_user_prefs', { p_phone: phone });
+    var d = (res.data && res.data[0]) || null;
+    var pPlate='', pDriver='', pTank='39', pFrom='逸盛', pTo='高新';
+
+    if(d){
+      pPlate = d.last_plate || '';
+      pDriver = d.last_driver || '';
+      pTank = d.last_tank || '39';
+      pFrom = d.last_from || '逸盛';
+      pTo = d.last_to || '高新';
+    }
+
+    if(!pPlate || !pDriver){
+      var w = await dbClient.from('work_records')
+        .select('*')
+        .eq('owner_phone', phone)
+        .order('date',{ascending:false})
+        .order('id',{ascending:false})
+        .limit(1);
+      if(w.data && w.data[0]){
+        var r = w.data[0];
+        if(!pPlate) pPlate = r.plate || '';
+        if(!pDriver) pDriver = r.driver || '';
+        if(!d){ pTank = r.tank || '39'; pFrom = r.from_place || '逸盛'; pTo = r.to_place || '高新'; }
+      }
+    }
+
+    document.getElementById('plate').value = pPlate || '';
+    document.getElementById('driver').value = pDriver || '';
+    document.getElementById('tank').value = pTank || '39';
+    document.getElementById('from').value = pFrom || '逸盛';
+    document.getElementById('to').value = pTo || '高新';
+
+    document.getElementById('fuelPlate').value = pPlate || '';
+    document.getElementById('fuelPerson').value = pDriver || '';
+
+    var topEl = document.getElementById('currentUserText');
+    if(topEl){
+      topEl.textContent = '当前查看账号：' + (pDriver || phone) + '（' + phone + '）' + (pPlate ? ' / ' + pPlate : '');
+    }
+
+    var w2 = await dbClient.from('work_records')
+      .select('date')
+      .eq('owner_phone', phone)
+      .order('date',{ascending:false})
+      .limit(1);
+    if(w2.data && w2.data[0] && w2.data[0].date){
+      var p = settlePeriod(w2.data[0].date);
+      var periodEl = document.getElementById('periodFilter');
+      if(periodEl && p){
+        var has = false;
+        for(var i=0;i<periodEl.options.length;i++){
+          if(periodEl.options[i].value === p) has = true;
+        }
+        if(has) periodEl.value = p;
+      }
+    }
+  }catch(e){ console.error(e); }
+}
 function populateAdminUserSelect(){
   var sel = document.getElementById('adminUserSelect');
   if(!sel) return;
