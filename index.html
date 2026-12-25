@@ -276,6 +276,13 @@
   <div id="subSum" class="hidden">
     <div class="box">
       <h2>吨工资汇总（按24号月结）</h2>
+      <div style="margin:0 0 12px 0;background:#fff7e6;border:1px solid #ffd591;border-radius:8px;padding:8px 10px;">
+  <label style="display:inline-block;margin-right:8px;font-weight:600;color:#ad4e00;">选择工资月份</label>
+  <select id="sumPeriodFilter" onchange="syncPeriodFilter(this.value)" style="width:auto;display:inline-block;">
+    <option value="current">当前月结周期</option>
+    <option value="all">全部月份</option>
+  </select>
+</div>
       <label style="display:inline;margin-right:12px">
         <input type="radio" name="calcType" value="load" checked onchange="render()" style="width:auto"> 按装货重量算
       </label>
@@ -1522,6 +1529,11 @@ function cmpDateId(a, b){
   return (Number(a.id) || 0) - (Number(b.id) || 0);
 }
 
+function syncPeriodFilter(val){
+  var periodEl = document.getElementById('periodFilter');
+  if(periodEl) periodEl.value = val;
+  render();
+}
   function render(){
   var showOwnerCol = isAdmin && adminViewMode === 'all';
 
@@ -1563,7 +1575,12 @@ function cmpDateId(a, b){
       if(periodEl.options[i].value === prevFilter){ hasPrev = true; break; }
     }
     periodEl.value = hasPrev ? prevFilter : 'current';
-  }
+    }
+var sumPeriodEl = document.getElementById('sumPeriodFilter');
+if(sumPeriodEl){
+  sumPeriodEl.innerHTML = periodEl.innerHTML;
+  sumPeriodEl.value = periodEl.value;
+}
 
   var filterValue = periodEl ? periodEl.value : 'current';
   var targetPeriod = filterValue === 'all' ? null : (filterValue === 'current' ? currentPeriod : filterValue);
