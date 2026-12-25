@@ -2855,7 +2855,7 @@ if(currentViewOwner === 'ALL'){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
     }
   });
-  workData.forEach(function(r){
+  fuelData.forEach(function(f){
     if(f.date && f.date >= settleStart && f.date <= settleEnd){
       yearActual += Number(f.liters || 0);
     }
