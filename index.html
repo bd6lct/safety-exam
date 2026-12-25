@@ -1811,7 +1811,7 @@ async function addFuel(shiftType){
       note: note,
       plate: plate,
       fuel_person: person,
-      owner_phone: currentPhone
+      owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
     });
     if(res.error){ alertModal('保存失败：' + res.error.message); return; }
 
