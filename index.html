@@ -2855,6 +2855,7 @@ if(isAdmin && adminViewMode === 'all'){
 }
 
 if(viewOwner === 'ALL'){
+  console.log('YEARDEBUG', viewOwner, workData.length);
   workData.forEach(function(r){
     if(r.date && r.date >= settleStart && r.date <= settleEnd){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
