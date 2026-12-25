@@ -2484,58 +2484,29 @@ function render(){
     }
   });
 
-var gfBody = document.querySelector('#groupFuelSumTable tbody');
-gfBody.innerHTML = '';
-var isViewAll = isAdmin && adminViewMode === 'all';
-Object.values(coopPools).forEach(function(p){
-  if(!isViewAll){
-    var joined = false;
-    if(p.drivers){
-      Object.keys(p.drivers).forEach(function(dk){
-        var d = p.drivers[dk];
-        if((d.owner || dk) === currentPhone) joined = true;
-      });
-    }
-    if(!joined) return;
-  }
-  p.diff = p.stdFuel - p.actualFuel;
-  var shares = [];
-  if(p.trips > 0){
-    Object.keys(p.drivers).forEach(function(dkey){
-      var d = p.drivers[dkey];
-      var ratio = p.trips ? d.trips / p.trips : 0;
-      var alloc = p.diff * ratio;
-      shares.push({ name: d.name, owner: d.owner || dkey, trips: d.trips, ratio: ratio, alloc: alloc });
-    });
-  }
-  var names = Object.keys(p.drivers).map(function(dkey){
-    var d = p.drivers[dkey];
-    return d.name || d.owner || dkey;
-  }).join('、');
-  var rule = oilRules.find(function(r){
-    return r.mode === 'coop' && r.plate === p.plate
-      && (r.groupName || (p.plate + '合油组')) === p.groupName
-      && r.startDate === p.startDate
-      && (r.endDate || '') === (p.endDate || '');
+  var gfBody = document.querySelector('#groupFuelSumTable tbody');
+  gfBody.innerHTML = '';
+  poolRows.sort(function(a,b){
+    return String(a.period).localeCompare(String(b.period)) || String(a.plate).localeCompare(String(b.plate)) || String(a.groupName).localeCompare(String(b.groupName));
+  }).forEach(function(p){
+    var diffClass = p.diff > 0 ? 'positive' : (p.diff < 0 ? 'negative' : '');
+    var diffSign = p.diff > 0 ? '+' : (p.diff < 0 ? '-' : '');
+    var shareText = p.shares.map(function(s){
+      return (s.name || s.owner || '未知') + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
+    }).join('；') || '-';
+    var dateText = (p.startDate || '') + (p.endDate ? '~' + p.endDate : (p.startDate ? '~持续' : ''));
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(p.period) + '月结</td>' +
+      '<td>' + esc(p.plate || '-') + '</td>' +
+      '<td>' + esc(p.groupName || '-') + '</td>' +
+      '<td>' + esc(dateText || '-') + '</td>' +
+      '<td>' + p.trips + '</td>' +
+      '<td>' + p.stdFuel.toFixed(1) + '</td>' +
+      '<td>' + p.actualFuel.toFixed(1) + '</td>' +
+      '<td class="' + diffClass + '">' + diffSign + Math.abs(p.diff).toFixed(1) + '</td>' +
+      '<td style="white-space:normal;text-align:left">' + esc(shareText) + '</td>';
+    gfBody.appendChild(tr);
   });
-  var ruleCreateDate = (rule && rule.createdAt) ? rule.createdAt : ((rule && rule.startDate) || '');
-  var diffClass = p.diff > 0 ? 'positive' : (p.diff < 0 ? 'negative' : '');
-  var diffSign = p.diff > 0 ? '+' : (p.diff < 0 ? '-' : '');
-  var shareText = shares.map(function(s){
-    return (s.name || s.owner || '未知') + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
-  }).join('；') || '-';
-  var tr = document.createElement('tr');
-  tr.innerHTML = '<td>' + esc(p.period) + '月结</td>' +
-    '<td>' + esc(p.plate || '-') + '</td>' +
-    '<td>' + esc(names || p.groupName || '-') + '</td>' +
-    '<td>' + esc(ruleCreateDate || '-') + '</td>' +
-    '<td>' + p.trips + '</td>' +
-    '<td>' + p.stdFuel.toFixed(1) + '</td>' +
-    '<td>' + p.actualFuel.toFixed(1) + '</td>' +
-    '<td class="' + diffClass + '">' + diffSign + Math.abs(p.diff).toFixed(1) + '</td>' +
-    '<td style="white-space:normal;text-align:left">' + esc(shareText) + '</td>';
-  gfBody.appendChild(tr);
-});
 
   var overtimeByPeriodOwner = {};
   var bonusByPeriodOwner = {};
