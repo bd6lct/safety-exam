@@ -413,7 +413,6 @@
         <thead><tr><th class="col-owner hidden">所属账号</th><th>月结周期</th><th>总趟数</th><th>标准油耗合计(L)</th><th>实际加油合计(L)</th><th>当月（标准-实际）</th></tr></thead>
         <tbody></tbody>
       </table>
-      <div class="hint">注：合油车个人扣款以工资表中12月结周期的“油耗奖惩”为准；此表为账号登记的总览。</div>
 
       <h3>按人员加油统计</h3>
       <table id="personFuelTable">
@@ -2516,7 +2515,6 @@ if(sumPeriodEl){
     periodDiffByOwner[skey] = (periodDiffByOwner[skey] || 0) - act;
   }
 });
-  });
 
 var gfBody = document.querySelector('#groupFuelSumTable tbody');
 gfBody.innerHTML = '';
@@ -2813,14 +2811,13 @@ yearStd = Number(yearStd) || 0;
 yearActual = Number(yearActual) || 0;
 yearDiff = Number(yearDiff) || 0;
 
-allVWork.forEach(function(r){
-  if((r.ownerPhone || '') !== currentViewOwner) return;
+workData.forEach(function(r){  if((r.ownerPhone || '') !== currentViewOwner) return;
   if(r.date && r.date >= settleStart && r.date <= settleEnd){
     yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
   }
 });
 allVFuel.forEach(function(f){
-  if((f.ownerPhone || '') !== currentViewOwner) return;
+  fuelData.forEach(function(f){
   if(f.date && f.date >= settleStart && f.date <= settleEnd){
     yearActual += Number(f.liters || 0);
   }
