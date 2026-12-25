@@ -2854,7 +2854,7 @@ var viewOwner = currentPhone;
 if(isAdmin && adminViewMode === 'all'){
   viewOwner = (adminUserFilter && adminUserFilter !== 'all') ? adminUserFilter : 'ALL';
 }
-
+console.log('SETTLE', settleStart, settleEnd);
 if(viewOwner === 'ALL'){
   console.log('YEARDEBUG', viewOwner, workData.length);
   workData.forEach(function(r){
