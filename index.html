@@ -2584,15 +2584,21 @@ if(sumPeriodEl){
 
 var gfBody = document.querySelector('#groupFuelSumTable tbody');
 gfBody.innerHTML = '';
-  var isViewAll = isAdmin && adminViewMode === 'all';
+var viewOwnerG = currentPhone;
+if(isAdmin && adminViewMode === 'all'){
+  viewOwnerG = (adminUserFilter !== 'all') ? adminUserFilter : '';
+}
 Object.values(coopPools).forEach(function(p){
-  if(!isViewAll){
-  var joined = false;
-  if(p.drivers){
-    Object.keys(p.drivers).forEach(function(dk){
-      var d = p.drivers[dk];
-      if((d.owner || dk) === currentPhone) joined = true;
-    });
+  if(p.groupName === '个人组') return;
+  if(viewOwnerG){
+    var joined = false;
+    if(p.drivers){
+      Object.keys(p.drivers).forEach(function(dk){
+        var d = p.drivers[dk];
+        if((d.owner || dk) === viewOwnerG) joined = true;
+      });
+    }
+    if(!joined) return;
   }
   if(!joined) return;
 }
