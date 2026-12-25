@@ -1915,10 +1915,13 @@ async function addOvertime(){
   btn.disabled = true; btn.textContent = '提交中...';
 
   try{
-owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
-    if(res.error){ alertModal('保存失败：' + res.error.message); return; }
-
-    document.getElementById('overtimeAmount').value = '';
+  var res = await dbClient.from('overtime_records').insert({
+    date: date,
+    amount: amount,
+    bonus: bonus,
+    owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
+  });
+  if(res.error){ alertModal('保存失败：' + res.error.message); return; }
     document.getElementById('overtimeBonus').value = '';
     await loadAll();
     showToast('已上传成功');
