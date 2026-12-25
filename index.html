@@ -653,16 +653,9 @@ async function saveCloudPrefs(){
   }catch(e){ console.error(e); }
 }
 
-async function loadCloudPrefs(){
-  if(!currentPhone) return;
-  if(!ensureDbClient()) return;
-  try{
-    var res = await dbClient.from('app_users')
-      .select('last_plate,last_driver,last_tank,last_from,last_to')
-      .eq('phone', currentPhone)
-      .maybeSingle();
-    if(res.data){
-      var d = res.data;
+var res = await dbClient.rpc('get_user_prefs', { p_phone: currentPhone });
+var d = (res.data && res.data[0]) || null;
+if(d){
       if(d.last_plate) lastPlate = d.last_plate;
       if(d.last_driver) lastDriver = d.last_driver;
       if(d.last_tank) lastTank = d.last_tank;
