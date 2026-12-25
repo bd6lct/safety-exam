@@ -2889,19 +2889,6 @@ yearStd = Number(yearStd) || 0;
 yearActual = Number(yearActual) || 0;
 yearDiff = Number(yearDiff) || 0;
 
-allVWork.forEach(function(r){
-  if((r.ownerPhone || '') !== currentViewOwner) return;
-  if(r.date && r.date >= settleStart && r.date <= settleEnd){
-    yearStd += getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-  }
-});
-allVFuel.forEach(function(f){
-  if((f.ownerPhone || '') !== currentViewOwner) return;
-  if(f.date && f.date >= settleStart && f.date <= settleEnd){
-    yearActual += Number(f.liters || 0);
-  }
-});
-
   var yearDiffClass = yearDiff > 0 ? 'positive' : 'negative';
   yearStd = Number(yearStd) || 0;
 yearActual = Number(yearActual) || 0;
