@@ -784,7 +784,7 @@ function syncFuelDefaultsFromPrefs(){
   }
   var fuelOtherEl = document.getElementById('fuelOtherPerson');
   if(fuelOtherEl && currentPhone){
-    fuelOtherEl.value = localStorage.getItem(userKey('hengyi_other_driver')) || '';
+  fuelOtherEl.value = '';
   }
 }
 
@@ -1790,7 +1790,6 @@ async function addFuel(shiftType){
   if(shiftType === 'other'){
     person = otherPerson;
     if(!person){ showToast('请填写对班姓名'); return; }
-    if(currentPhone) localStorage.setItem(userKey('hengyi_other_driver'), person);
   }else{
     if(!person) person = lastDriver || '';
     if(!person){ showToast('请填写加油人'); return; }
