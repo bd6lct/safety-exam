@@ -2849,7 +2849,12 @@ if(isAdmin && adminViewMode === 'all'){
 
 var yearStd = 0, yearActual = 0, yearDiff = 0;
 
-if(currentViewOwner === 'ALL'){
+var viewOwner = currentPhone;
+if(isAdmin && adminViewMode === 'all'){
+  viewOwner = (adminUserFilter && adminUserFilter !== 'all') ? adminUserFilter : 'ALL';
+}
+
+if(viewOwner === 'ALL'){
   workData.forEach(function(r){
     if(r.date && r.date >= settleStart && r.date <= settleEnd){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
@@ -2860,21 +2865,21 @@ if(currentViewOwner === 'ALL'){
       yearActual += Number(f.liters || 0);
     }
   });
-  Object.keys(viewOwners).forEach(function(o){ yearDiff += Number(yearDiffByOwner[o] || 0); });
+  Object.keys(yearDiffByOwner).forEach(function(o){ yearDiff += Number(yearDiffByOwner[o] || 0); });
 } else {
   workData.forEach(function(r){
-    if((r.ownerPhone || '') !== currentViewOwner) return;
+    if((r.ownerPhone || '') !== viewOwner) return;
     if(r.date && r.date >= settleStart && r.date <= settleEnd){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
     }
   });
   fuelData.forEach(function(f){
-    if((f.ownerPhone || '') !== currentViewOwner) return;
+    if((f.ownerPhone || '') !== viewOwner) return;
     if(f.date && f.date >= settleStart && f.date <= settleEnd){
       yearActual += Number(f.liters || 0);
     }
   });
-  yearDiff = Number(yearDiffByOwner[currentViewOwner] || 0);
+  yearDiff = Number(yearDiffByOwner[viewOwner] || 0);
 }
 
 yearStd = Number(yearStd) || 0;
