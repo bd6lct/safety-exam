@@ -1665,7 +1665,7 @@ async function addRecord(){
 
     var res = await dbClient.from('work_records').insert({
       date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
-      load_tons: loadTons, unload_tons: unloadTons, owner_phone: currentPhone
+      load_tons: loadTons, unload_tons: unloadTons, owner_phone: (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone
     });
     if(res.error){ alertModal('保存失败：' + res.error.message); return; }
 
