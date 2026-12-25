@@ -163,6 +163,7 @@
       <option value="all">全部人员</option>
     </select>
     <button class="red" onclick="showAdminResetPassword()">重置所选账号密码</button>
+<button class="red" onclick="showAdminDeleteUser()">注销所选账号</button>
     <span id="adminViewHint" class="hint"></span>
   </div>
 
@@ -571,6 +572,7 @@ var registering = false;
 
 function userKey(base){ return base + '_' + (currentPhone || 'guest'); }
 
+var adminAllPhones = {};
 var workData = [];
 var overtimeData = [];
 
@@ -839,6 +841,9 @@ function populateAdminUserSelect(){
   workData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
   overtimeData.forEach(function(x){ if(x.ownerPhone) owners[x.ownerPhone] = true; });
 
+  Object.keys(adminAllPhones).forEach(function(p){
+  if(p) owners[p] = true;
+});
   var ownerNameMap = {};
   workData.forEach(function(x){
     if(x.ownerPhone && x.driver) ownerNameMap[x.ownerPhone] = x.driver;
@@ -1051,6 +1056,42 @@ async function showAdminResetPassword(){
   showToast('已重置 ' + targetPhone + ' 的密码');
 }
 
+  async function showAdminDeleteUser(){
+  if(!isAdmin){ showToast('仅管理员可操作'); return; }
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  if(adminViewMode !== 'all'){
+    alertModal('请先点“管理全部”，再在下拉框选择要注销的纯数字账号（如手机号）');
+    return;
+  }
+  var targetPhone = adminUserFilter;
+  if(targetPhone === 'all'){
+    alertModal('请先在“管理员视图”的下拉框中选择具体纯数字账号（如手机号），再点注销');
+    return;
+  }
+
+  var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+  if(adminPass === null) return;
+  if(!adminPass){ showToast('请填写管理员密码'); return; }
+
+  var confirmText = await promptModal('注销账号 ' + targetPhone + ' 将删除该账号及其全部工作/加油/加班/规则数据，且不可恢复！\n请输入“注销”两个字确认：');
+  if(confirmText === null) return;
+  if(confirmText.trim() !== '注销'){ showToast('输入不正确，已取消'); return; }
+
+  var res = await dbClient.rpc('admin_delete_user', {
+    p_admin_phone: currentPhone,
+    p_admin_password: adminPass,
+    p_target_phone: targetPhone
+  });
+  if(res.error){ alertModal('注销失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '注销失败');
+    return;
+  }
+  showToast('已注销账号 ' + targetPhone);
+  await loadAll();
+}
 async function doLogout(){
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(PASS_KEY);
@@ -1194,6 +1235,15 @@ async function loadAll(){
       return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '' };
     });
 
+    if(viewAll){
+  adminAllPhones = {};
+  var uRes = await dbClient.from('app_users').select('phone');
+  if(uRes.data){
+    uRes.data.forEach(function(u){
+      if(u.phone) adminAllPhones[u.phone] = true;
+    });
+  }
+}
     if(viewAll){
       populateAdminUserSelect();
     }
