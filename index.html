@@ -2860,6 +2860,7 @@ if(viewOwner === 'ALL'){
       yearStd += Number(getStdFuel(r.tank, r.from, r.to) || 0) * Number(r.trips || 1);
     }
   });
+  console.log('yearDebug', viewOwner, workData.length, fuelData.length);
   fuelData.forEach(function(f){
     if(f.date && f.date >= settleStart && f.date <= settleEnd){
       yearActual += Number(f.liters || 0);
