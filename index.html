@@ -1237,10 +1237,7 @@ async function loadAll(){
 
  if(viewAll){
   adminAllPhones = {};
-  var uRes = await dbClient.rpc('admin_list_users', {
-    p_admin_phone: currentPhone,
-    p_admin_password: currentPass
-  });
+  var uRes = await dbClient.rpc('admin_list_users');
   if(uRes.data){
     uRes.data.forEach(function(u){
       if(u.phone) adminAllPhones[u.phone] = true;
