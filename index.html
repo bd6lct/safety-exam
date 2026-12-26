@@ -139,7 +139,7 @@
     </div>
     <button onclick="doLogin()" id="loginSubmitBtn">登录</button>
     <button class="gray" onclick="showForgotPassword()">忘记密码？</button>
-    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录，避免繁琐，建议登陆后把网页添加到快捷桌面。</p>
+    <p class="hint">账号为纯数字账号（如手机号）；勾选后账号密码保存在本机浏览器，下次打开自动登录；点“退出登录”会清除本机记录，为方便使用，建议登陆后把网页添加到快捷桌面。</p>
   </div>
   <div id="panelRegister" class="login-panel">
     <label>账号</label>
@@ -204,8 +204,8 @@
       <div class="row row-2">
         <div><label>装货单位</label>
           <select id="from" onchange="saveFrom(this.value)">
-            <option value="逸盛">逸盛</option>
             <option value="新材料">新材料</option>
+            <option value="逸盛">逸盛</option>
           </select>
         </div>
         <div><label>卸货单位</label>
@@ -225,7 +225,7 @@
       <button id="workSubmitBtn" onclick="addRecord()">添加工作记录</button>
       <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
-      <button class="red" onclick="clearAll()">清空全部数据（慎重考虑）</button>
+      <button class="red" onclick="clearAll()">清空全部数据（慎点）</button>
       <p class="hint">
         每提交一次算1趟；一天2趟就提交两次，明细分开显示（按先后顺序排列）。<br>
         吨工资和34趟门槛按个人账号计算；换车不影响个人趟数累计。<br>
@@ -287,10 +287,11 @@
           <option value="all">全部</option>
         </select>
       </div>
+      <button class="red" onclick="batchDeleteWork()" style="margin-bottom:10px">批量删除选中</button>
       <table id="detailTable">
         <thead>
           <tr>
-            <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
+           <th><input type="checkbox" id="workCheckAll" onchange="toggleAllWork(this.checked)" style="width:auto;height:auto;margin:0"></th> <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
             <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
           </tr>
         </thead>
@@ -767,13 +768,13 @@ function switchSubTab(tab){
 
 function loadUserPrefs(){
   if(!currentPhone){
-    lastTank='39'; lastPlate=''; lastDriver=''; lastFrom='逸盛'; lastTo='高新';
+    lastTank='39'; lastPlate=''; lastDriver=''; lastFrom='新材料'; lastTo='高新';
     return;
   }
   lastTank = localStorage.getItem(userKey('hengyi_last_tank')) || '39';
   lastPlate = localStorage.getItem(userKey('hengyi_last_plate')) || '';
   lastDriver = localStorage.getItem(userKey('hengyi_last_driver')) || '';
-  lastFrom = localStorage.getItem(userKey('hengyi_last_from')) || '逸盛';
+  lastFrom = localStorage.getItem(userKey('hengyi_last_from')) || '新材料';
   lastTo = localStorage.getItem(userKey('hengyi_last_to')) || '高新';
 }
 
@@ -833,7 +834,7 @@ if(d){
       if(d.last_plate) lastPlate = d.last_plate;
       if(d.last_driver) lastDriver = d.last_driver;
       if(d.last_tank) lastTank = d.last_tank;
-      if(d.last_from) lastFrom = d.last_from;
+      if(!localStorage.getItem(userKey('hengyi_last_from')) && d.last_from) lastFrom = d.last_from;
       if(d.last_to) lastTo = d.last_to;
       if(currentPhone){
         localStorage.setItem(userKey('hengyi_last_plate'), lastPlate);
@@ -1701,6 +1702,30 @@ setTimeout(function(){ showAutoPopup('今天的你辛苦了，睡个好觉吧。
   }
 }
 
+  function toggleAllWork(checked){
+  document.querySelectorAll('#detailTable .work-check').forEach(function(cb){
+    cb.checked = checked;
+  });
+}
+
+async function batchDeleteWork(){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var checked = Array.prototype.slice.call(document.querySelectorAll('#detailTable .work-check:checked'));
+  if(checked.length === 0){ showToast('请先勾选要删除的工作记录'); return; }
+  var ids = checked.map(function(cb){ return Number(cb.value); });
+  var ok = await confirmModal('确认批量删除选中的 ' + ids.length + ' 条工作记录吗？');
+  if(!ok) return;
+  var viewAll = isAdmin && adminViewMode === 'all';
+  var q = dbClient.from('work_records').delete().in('id', ids);
+  if(!viewAll) q = q.eq('owner_phone', currentPhone);
+  var res = await q;
+  if(res.error){ alertModal('批量删除失败：' + res.error.message); return; }
+  var allCb = document.getElementById('workCheckAll');
+  if(allCb) allCb.checked = false;
+  await loadAll();
+  showToast('已批量删除 ' + ids.length + ' 条');
+}
+
 async function delRecord(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var ok = await confirmModal('确认删除这条工作记录吗？');
@@ -2006,23 +2031,6 @@ async function addOilRule(){
   if(!startDate){ showToast('请选择生效开始日期'); return; }
   if(endDate && endDate < startDate){ showToast('结束日期不能早于开始日期'); return; }
   if(mode === 'coop' && !groupName) groupName = plate + '合油组';
-var overlap = oilRules.find(function(r){
-  if((r.plate || '') !== plate) return false;
-  var rStart = r.startDate || '';
-  var rEnd = r.endDate || '';
-  var newEnd = endDate || '9999-12-31';
-  var oldEnd = rEnd || '9999-12-31';
-  return startDate <= oldEnd && rStart <= newEnd;
-});
-
-if(overlap){
-  var ok = await confirmModal(
-    '提醒：车牌 ' + plate + ' 在 ' + (overlap.startDate || '-') + ' ~ ' + (overlap.endDate || '持续') +
-    ' 已有规则（' + (overlap.mode === 'coop' ? '合油组' : '个人组') + '）。\n' +
-    '新规则日期与它重叠，继续保存会按较新规则覆盖。确定保存吗？'
-  );
-  if(!ok) return;
-}
   submittingRule = true;
   var btn = document.getElementById('ruleSubmitBtn');
   var oldText = btn.textContent;
@@ -2346,7 +2354,8 @@ if(sumPeriodEl){
   data.forEach(function(r, index){
     var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + (index + 1) + '</td>' +
+    tr.innerHTML = '<td><input type="checkbox" class="work-check" value="' + r.id + '" style="width:auto;height:auto;margin:0"></td>' +
+  '<td>' + (index + 1) + '</td>' +
       '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
       '<td>' + esc(r.date) + '</td>' +
       '<td>' + esc(r.tank || '39') + '方</td>' +
