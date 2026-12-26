@@ -2896,9 +2896,9 @@ yearDiff = Number(yearDiff) || 0;
   var yearSign = yearDiff > 0 ? '+' : (yearDiff < 0 ? '-' : '');
 
   document.getElementById('totalBox').innerHTML =
-     '<b>应发合计：' + totalGross.toFixed(2) + ' 元</b>　' +
-     '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b>　' +
-     '<b>油耗奖惩合计：' + totalOilPay.toFixed(2) + ' 元</b><br>' +
+  '<b>油耗奖惩合计：' + totalOilPay.toFixed(2) + ' 元</b>　' +
+  '<b>应发合计：' + totalGross.toFixed(2) + ' 元</b>　' +
+  '<b style="color:#d9363e">实发合计：' + totalNet.toFixed(2) + ' 元（未扣除个税）</b><br>' +
      '全年标准给油（' + yearStartText + '～' + yearEndText + '）：<b>' + yearStd.toFixed(1) + ' L</b>　' +
      '全年实际加油：<b>' + yearActual.toFixed(1) + ' L</b>　' +
      '全年累计节油：<b class="' + yearDiffClass + '">' + yearSign + Math.abs(yearDiff).toFixed(1) + ' L</b>' +
