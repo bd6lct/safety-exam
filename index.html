@@ -673,8 +673,10 @@ function showAutoPopup(msg, ms){
   var textEl = document.getElementById('welcomeText');
   var barEl = document.getElementById('welcomeBar');
   if(!card || !textEl) return;
-  var dur = ms || 1500;
+  var dur = ms || 2000;
   textEl.textContent = msg || '';
+  var subEl = document.querySelector('#welcomeCard .welcome-sub');
+if(subEl) subEl.textContent = (msg && msg.indexOf('辛苦了') >= 0) ? '' : '登录成功 · 欢迎回来';
   barEl.style.animation = 'none';
   void barEl.offsetWidth;
   barEl.style.animation = 'welcomeShrink ' + dur + 'ms linear forwards';
