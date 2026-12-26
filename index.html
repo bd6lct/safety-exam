@@ -95,7 +95,7 @@
 <div id="welcomeCard">
   <div class="welcome-icon">👋</div>
   <div class="welcome-text" id="welcomeText"></div>
-  <div class="welcome-sub">登录成功 · 欢迎回来</div>
+  <div class="welcome-sub" id="welcomeSub">登录成功 · 欢迎回来</div>
   <div class="welcome-bar" id="welcomeBar"></div>
 </div>
 
@@ -666,17 +666,19 @@ document.getElementById('modalOk').onclick = function(){
 document.getElementById('modalCancel').onclick = function(){ closeModal(null); };
 document.getElementById('modalMask').onclick = function(){ closeModal(null); };
 
-function showAutoPopup(msg, ms){
+function showAutoPopup(msg, ms, subMsg){
   if(modalResolve) return;
   if(autoPopupTimer){ clearTimeout(autoPopupTimer); autoPopupTimer = null; }
   var card = document.getElementById('welcomeCard');
   var textEl = document.getElementById('welcomeText');
   var barEl = document.getElementById('welcomeBar');
+  var subEl = document.getElementById('welcomeSub');
+  if(subEl){
+  subEl.textContent = (typeof subMsg === 'string') ? subMsg : '登录成功 · 欢迎回来';
+}
   if(!card || !textEl) return;
-  var dur = ms || 2000;
+  var dur = ms || 1500;
   textEl.textContent = msg || '';
-  var subEl = document.querySelector('#welcomeCard .welcome-sub');
-if(subEl) subEl.textContent = (msg && msg.indexOf('辛苦了') >= 0) ? '' : '登录成功 · 欢迎回来';
   barEl.style.animation = 'none';
   void barEl.offsetWidth;
   barEl.style.animation = 'welcomeShrink ' + dur + 'ms linear forwards';
@@ -731,7 +733,7 @@ var vehicleFuelData = [];
 var lastTank = '39';
 var lastPlate = '';
 var lastDriver = '';
-var lastFrom = '逸盛';
+var lastFrom = '新材料';
 var lastTo = '高新';
 
 function getGreetingText(){
@@ -1602,6 +1604,10 @@ async function saveWorkEdit(){
   var unloadTons = parseFloat(document.getElementById('unloadTons').value) || 0;
   if(!date){ showToast('请选择日期'); return; }
   if(loadTons < 0 || unloadTons < 0){ showToast('装货、卸货重量不能为负数！'); return; }
+  if(!isAdmin){
+  if(loadTons > 0 && (loadTons < 25 || loadTons > 40)){ showToast('装货重量必须在25～40吨之间'); return; }
+  if(unloadTons > 0 && (unloadTons < 25 || unloadTons > 40)){ showToast('卸货重量必须在25～40吨之间'); return; }
+}
   if(loadTons <= 0 && unloadTons <= 0){ showToast('装货或卸货重量至少填一个'); return; }
   if(!plate){ showToast('请先填写车牌号'); return; }
   if(!driver){ showToast('请先填写驾驶员姓名'); return; }
@@ -1642,6 +1648,10 @@ async function addRecord(){
 
   if(!date){ showToast('请选择日期'); return; }
   if(loadTons < 0 || unloadTons < 0){ showToast('装货、卸货重量不能为负数！'); return; }
+  if(!isAdmin){
+  if(loadTons > 0 && (loadTons < 25 || loadTons > 40)){ showToast('装货重量必须在25～40吨之间'); return; }
+  if(unloadTons > 0 && (unloadTons < 25 || unloadTons > 40)){ showToast('卸货重量必须在25～40吨之间'); return; }
+}
   if(loadTons <= 0 && unloadTons <= 0){ showToast('装货或卸货重量至少填一个'); return; }
   if(!plate){ showToast('请先填写车牌号'); return; }
   if(!driver){ showToast('请先填写驾驶员姓名'); return; }
@@ -1684,6 +1694,7 @@ async function addRecord(){
     document.getElementById('unloadTons').value = '';
     await loadAll();
     showToast('已上传成功');
+setTimeout(function(){ showAutoPopup('今天的你辛苦了，睡个好觉吧。', 2000, ''); }, 300);
   } finally {
     submittingWork = false;
     btn.disabled = false; btn.textContent = oldText;
@@ -1995,7 +2006,23 @@ async function addOilRule(){
   if(!startDate){ showToast('请选择生效开始日期'); return; }
   if(endDate && endDate < startDate){ showToast('结束日期不能早于开始日期'); return; }
   if(mode === 'coop' && !groupName) groupName = plate + '合油组';
+var overlap = oilRules.find(function(r){
+  if((r.plate || '') !== plate) return false;
+  var rStart = r.startDate || '';
+  var rEnd = r.endDate || '';
+  var newEnd = endDate || '9999-12-31';
+  var oldEnd = rEnd || '9999-12-31';
+  return startDate <= oldEnd && rStart <= newEnd;
+});
 
+if(overlap){
+  var ok = await confirmModal(
+    '提醒：车牌 ' + plate + ' 在 ' + (overlap.startDate || '-') + ' ~ ' + (overlap.endDate || '持续') +
+    ' 已有规则（' + (overlap.mode === 'coop' ? '合油组' : '个人组') + '）。\n' +
+    '新规则日期与它重叠，继续保存会按较新规则覆盖。确定保存吗？'
+  );
+  if(!ok) return;
+}
   submittingRule = true;
   var btn = document.getElementById('ruleSubmitBtn');
   var oldText = btn.textContent;
@@ -2355,11 +2382,13 @@ if(sumPeriodEl){
   allWork.forEach(function(r){ if(r.plate) myPlateSet[r.plate] = true; });
   allFuel.forEach(function(f){ if(f.plate) myPlateSet[f.plate] = true; });
 
-  var visibleRules = oilRules.filter(function(rule){
-    if(isAdmin && adminViewMode === 'all') return true;
-    if(rule.ownerPhone === currentPhone) return true;
-    return rule.plate && myPlateSet[rule.plate];
-  });
+ var visibleRules = oilRules.filter(function(rule){
+  if(isAdmin && adminViewMode === 'all'){
+    if(adminUserFilter === 'all') return true;
+    return rule.ownerPhone === adminUserFilter;
+  }
+  return rule.ownerPhone === currentPhone;
+});
 
   visibleRules.forEach(function(rule){
     var tr = document.createElement('tr');
@@ -2805,6 +2834,7 @@ if(isSettleMonth){
 
     var gross = tonAndSub + fixedSubsidy + ot + bonus;
     var net = gross - totalDeduction + oilPay;
+    if(net < 0) net = 0;
     totalGross += gross;
     totalNet += net;
     totalOilPay += oilPay;
