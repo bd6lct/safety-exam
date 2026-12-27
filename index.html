@@ -2419,6 +2419,7 @@ data.forEach(function(r){
   var dk = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
   detailTripsMap[dk] = (detailTripsMap[dk] || 0) + Number(r.trips || 1);
 });
+  var tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
   data.forEach(function(r, index){
     var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
