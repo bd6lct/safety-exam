@@ -292,7 +292,9 @@
         <thead>
           <tr>
            <th><input type="checkbox" id="workCheckAll" onchange="toggleAllWork(this.checked)" style="width:auto;height:auto;margin:0"></th> <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
-            <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>操作</th>
+            <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th>
+<th>本趟工资(元)</th>
+<th>操作</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -2404,7 +2406,8 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delFuel(' + f.id + ')">删除</button></td>';
     fuelBody.appendChild(tr);
   });
-
+var calcTypeElEarly = document.querySelector('input[name="calcType"]:checked');
+var calcTypeEarly = calcTypeElEarly ? calcTypeElEarly.value : 'load';
   var tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
   data.forEach(function(r, index){
@@ -2421,6 +2424,14 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + stdFuel.toFixed(1) + '</td>' +
+    '<td>' + ((function(){
+  var pKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
+  var mTrips = periodOwnerTrips[pKey] || 0;
+  var price = getPrice(r.tank, r.to, mTrips);
+  var tons = calcTypeEarly === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
+  var wage = tons * price + getSubsidy(r.from, r.to);
+  return wage.toFixed(2);
+})()) + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
     tbody.appendChild(tr);
