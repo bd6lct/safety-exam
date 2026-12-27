@@ -2727,9 +2727,11 @@ Object.values(coopPools).forEach(function(p){
 
   var diffClass = p.diff > 0 ? 'positive' : (p.diff < 0 ? 'negative' : '');
   var diffSign = p.diff > 0 ? '+' : (p.diff < 0 ? '-' : '');
-  var shareText = shares.map(function(s){
-    return (s.name || s.owner || '未知') + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
-  }).join('；') || '-';
+ var shareText = shares.map(function(s){
+  var info = adminAllPhones[s.owner];
+  var nm = (info && (info.lastDriver || info.name)) || s.name || s.owner || '未知';
+  return nm + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
+}).join('；') || '-';
 
   var tr = document.createElement('tr');
   tr.innerHTML = '<td>' + esc(p.period) + '月结</td>' +
