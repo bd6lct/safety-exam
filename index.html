@@ -2441,9 +2441,16 @@ data.forEach(function(r){
       '<td>' + stdFuel.toFixed(1) + '</td>' +
     '<td>' + ((function(){
   var pKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-  var mTrips = detailTripsMap[pkey] || 0;
+  var mTripsvar mTrips = 0;
+data.forEach(function(item){
+  if(settlePeriod(item.date) + '||' + (item.ownerPhone || '') === pkey){
+    mTrips += Number(item.trips || 1);
+  }
+}); = detailTripsMap[pkey] || 0;
 var price = getPrice(r.tank, r.to, mTrips);
-var tons = calcTypeD === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
+var cTypeEl = document.querySelector('input[name="calcType"]:checked');
+var cType = cTypeEl ? cTypeEl.value : 'load';
+var tons = cType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
   var wage = tons * price + getSubsidy(r.from, r.to);
   return wage.toFixed(2);
 })()) + '</td>' +
