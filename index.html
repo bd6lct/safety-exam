@@ -2545,7 +2545,8 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
   fuel.forEach(function(f){
     var period = settlePeriod(f.date);
     var owner = f.ownerPhone || '';
-    var person = f.person || '未填';
+    var ownerInfo = adminAllPhones[owner];
+var person = (ownerInfo && (ownerInfo.lastDriver || ownerInfo.name)) || f.person || '未填';
     var key = period + '||' + owner + '||' + person;
     if(!personFuelMap[key]){
       personFuelMap[key] = {period:period, owner:owner, person:person, count:0, liters:0, notes:[]};
