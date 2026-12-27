@@ -943,13 +943,29 @@ async function confirmPlateChange(inp){
   });
 }
 
-function confirmDriverChange(inp){
+async function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
-  if(isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all' && adminUserFilter !== currentPhone){
+ if(isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all' && adminUserFilter !== currentPhone){
   var v = inp.value.trim();
   if(!v) return;
-  dbClient.from('app_users').update({ last_driver: v }).eq('phone', adminUserFilter)
-    .then(function(){ showToast('已更新对方驾驶员'); });
+  var adminPass = await promptModal('请输入你的管理员密码验证：', 'password');
+  if(adminPass === null) return;
+  if(!adminPass){ showToast('请填写管理员密码'); return; }
+  var res = await dbClient.rpc('admin_update_user_prefs', {
+    p_admin_phone: currentPhone,
+    p_admin_password: adminPass,
+    p_target_phone: adminUserFilter,
+    p_plate: null,
+    p_driver: v
+  });
+  if(res.error){ alertModal('更新失败：' + res.error.message); return; }
+  var data = res.data;
+  var row = Array.isArray(data) ? data[0] : data;
+  if(row && (row.success === false || row.ok === false)){
+    alertModal(row.msg || row.message || '更新失败');
+    return;
+  }
+  showToast('已更新对方驾驶员');
   return;
 }
   var newVal = inp.value.trim();
