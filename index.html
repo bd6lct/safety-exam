@@ -48,7 +48,6 @@
   .remember-row input{width:auto;height:auto;margin:0}
   .remember-row label{margin:0;height:auto;white-space:normal}
 
-  
   .top-bar{display:flex;flex-direction:column;gap:6px;margin:0 0 6px 0;font-size:14px}
   .top-bar b{line-height:1.4;white-space:normal;word-break:break-all}
   .top-bar-btns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;box-sizing:border-box}
@@ -2407,11 +2406,6 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delFuel(' + f.id + ')">删除</button></td>';
     fuelBody.appendChild(tr);
   });
-var calcTypeElEarly = document.querySelector('input[name="calcType"]:checked');
-var calcTypeEarly = calcTypeElEarly ? calcTypeElEarly.value : 'load';
-  var tbody = document.querySelector('#detailTable tbody');
-  var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
-  var calcType = calcTypeEl ? calcTypeEl.value : 'load';
 
   var periodOwnerTrips = {};
   data.forEach(function(r){
@@ -2442,12 +2436,8 @@ data.forEach(function(r){
       '<td>' + stdFuel.toFixed(1) + '</td>' +
     '<td>' + ((function(){
   var pKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-  var mTripsvar mTrips = 0;
-data.forEach(function(item){
-  if(settlePeriod(item.date) + '||' + (item.ownerPhone || '') === pkey){
-    mTrips += Number(item.trips || 1);
-  }
-}); = detailTripsMap[pkey] || 0;
+  var mTrips = detailTripsMap[pkey] || 0;
+
 var price = getPrice(r.tank, r.to, mTrips);
 var cTypeEl = document.querySelector('input[name="calcType"]:checked');
 var cType = cTypeEl ? cTypeEl.value : 'load';
