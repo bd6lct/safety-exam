@@ -2409,6 +2409,14 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
 var calcTypeElEarly = document.querySelector('input[name="calcType"]:checked');
 var calcTypeEarly = calcTypeElEarly ? calcTypeElEarly.value : 'load';
   var tbody = document.querySelector('#detailTable tbody');
+  var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
+  var calcType = calcTypeEl ? calcTypeEl.value : 'load';
+
+  var periodOwnerTrips = {};
+  data.forEach(function(r){
+    var key = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
+    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
+  });
   var calcTypeElD = document.querySelector('input[name="calcType"]:checked');
 var calcTypeD = calcTypeElD ? calcTypeElD.value : 'load';
 var detailTripsMap = {};
@@ -2488,15 +2496,6 @@ var tons = calcTypeD === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons 
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">编辑</button>' +
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button></td>';
     ruleBody.appendChild(tr);
-  });
-
-  var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
-  var calcType = calcTypeEl ? calcTypeEl.value : 'load';
-
-  var periodOwnerTrips = {};
-  data.forEach(function(r){
-    var key = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
   });
 
   var map = {};
