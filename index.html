@@ -1585,19 +1585,17 @@ async function loadAll(){
       }
     }
 
-    if(viewAll){
   adminAllPhones = {};
-  var uRes = await dbClient.rpc('admin_list_users');
-  if(uRes.data){
-   uRes.data.forEach(function(u){
-  if(u.phone){
-    adminAllPhones[u.phone] = {
-      name: u.name || '',
-      lastDriver: u.last_driver || ''
-    };
-  }
-});
-  }
+var uRes = await dbClient.rpc('admin_list_users');
+if(uRes.data){
+  uRes.data.forEach(function(u){
+    if(u.phone){
+      adminAllPhones[u.phone] = {
+        name: u.name || '',
+        lastDriver: u.last_driver || ''
+      };
+    }
+  });
 }
     if(viewAll){
       populateAdminUserSelect();
