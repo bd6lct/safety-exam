@@ -2409,6 +2409,13 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
 var calcTypeElEarly = document.querySelector('input[name="calcType"]:checked');
 var calcTypeEarly = calcTypeElEarly ? calcTypeElEarly.value : 'load';
   var tbody = document.querySelector('#detailTable tbody');
+  var calcTypeElD = document.querySelector('input[name="calcType"]:checked');
+var calcTypeD = calcTypeElD ? calcTypeElD.value : 'load';
+var detailTripsMap = {};
+data.forEach(function(r){
+  var dk = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
+  detailTripsMap[dk] = (detailTripsMap[dk] || 0) + Number(r.trips || 1);
+});
   tbody.innerHTML = '';
   data.forEach(function(r, index){
     var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
@@ -2426,9 +2433,9 @@ var calcTypeEarly = calcTypeElEarly ? calcTypeElEarly.value : 'load';
       '<td>' + stdFuel.toFixed(1) + '</td>' +
     '<td>' + ((function(){
   var pKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-  var mTrips = periodOwnerTrips[pKey] || 0;
-  var price = getPrice(r.tank, r.to, mTrips);
-  var tons = calcTypeEarly === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
+  var mTrips = detailTripsMap[pkey] || 0;
+var price = getPrice(r.tank, r.to, mTrips);
+var tons = calcTypeD === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
   var wage = tons * price + getSubsidy(r.from, r.to);
   return wage.toFixed(2);
 })()) + '</td>' +
