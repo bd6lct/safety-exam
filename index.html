@@ -2387,11 +2387,13 @@ if(sumPeriodEl){
   var fuelBody = document.querySelector('#fuelTable tbody');
   fuelBody.innerHTML = '';
   fuel.forEach(function(f){
+    var fInfo = adminAllPhones[f.ownerPhone || ''];
+var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
     var tr = document.createElement('tr');
     tr.innerHTML = '<td class="' + ownerCls + '">' + esc(f.ownerPhone || '-') + '</td>' +
       '<td>' + esc(f.date) + '</td>' +
       '<td>' + esc(f.plate || '-') + '</td>' +
-      '<td>' + esc(f.person || '-') + '</td>' +
+      '<td>' + esc(fName) + '</td>' +
       '<td>' + Number(f.liters).toFixed(2) + '</td>' +
       '<td>' + esc(f.note || '-') + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">编辑</button>' +
