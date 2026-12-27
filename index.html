@@ -2651,7 +2651,13 @@ if(sumPeriodEl){
           var pk = p.period + '||' + owner;
           periodDiffByOwner[pk] = (periodDiffByOwner[pk] || 0) + alloc;
         }
-        shares.push({ name: d.name, owner: owner, trips: d.trips, ratio: ratio, alloc: alloc });
+        shares.push({
+  name: (adminAllPhones[owner] && (adminAllPhones[owner].lastDriver || adminAllPhones[owner].name)) || d.name || owner,
+  owner: owner,
+  trips: d.trips,
+  ratio: ratio,
+  alloc: alloc
+});
       });
     }
     poolRows.push({
