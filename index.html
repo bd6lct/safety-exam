@@ -813,14 +813,18 @@ function saveTo(v){ lastTo = v; if(currentPhone) localStorage.setItem(userKey('h
 async function saveCloudPrefs(){
   if(!currentPhone) return;
   if(!ensureDbClient()) return;
+  if(!currentPass) return;
   try{
-    await dbClient.from('app_users').update({
-      last_plate: lastPlate || '',
-      last_driver: lastDriver || '',
-      last_tank: lastTank || '39',
-      last_from: lastFrom || '逸盛',
-      last_to: lastTo || '高新'
-    }).eq('phone', (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone);
+    var res = await dbClient.rpc('update_my_prefs', {
+      p_phone: currentPhone,
+      p_password: currentPass,
+      p_last_plate: lastPlate || '',
+      p_last_driver: lastDriver || '',
+      p_last_tank: lastTank || '39',
+      p_last_from: lastFrom || '逸盛',
+      p_last_to: lastTo || '高新'
+    });
+    if(res.error) console.error(res.error);
   }catch(e){ console.error(e); }
 }
 
