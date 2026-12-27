@@ -820,7 +820,7 @@ async function saveCloudPrefs(){
       last_tank: lastTank || '39',
       last_from: lastFrom || '逸盛',
       last_to: lastTo || '高新'
-    }).eq('phone', currentPhone);
+    }).eq('phone', (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone);
   }catch(e){ console.error(e); }
 }
 
