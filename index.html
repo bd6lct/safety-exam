@@ -899,6 +899,13 @@ function confirmTankChange(sel){
 
 function confirmPlateChange(inp){
   if(editingWorkId !== null) return;
+  if(isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all' && adminUserFilter !== currentPhone){
+  var v = inp.value.trim();
+  if(!v) return;
+  dbClient.from('app_users').update({ last_plate: v }).eq('phone', adminUserFilter)
+    .then(function(){ showToast('已更新对方车牌'); });
+  return;
+}
   var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
   if(!lastPlate){
@@ -922,6 +929,13 @@ function confirmPlateChange(inp){
 
 function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
+  if(isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all' && adminUserFilter !== currentPhone){
+  var v = inp.value.trim();
+  if(!v) return;
+  dbClient.from('app_users').update({ last_driver: v }).eq('phone', adminUserFilter)
+    .then(function(){ showToast('已更新对方驾驶员'); });
+  return;
+}
   var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
   if(!lastDriver){
