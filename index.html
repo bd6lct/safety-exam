@@ -2704,9 +2704,11 @@ Object.values(coopPools).forEach(function(p){
   }
 
   var names = Object.keys(p.drivers).map(function(dkey){
-    var d = p.drivers[dkey];
-    return d.name || d.owner || dkey;
-  }).join('、');
+  var d = p.drivers[dkey];
+  var owner = d.owner || dkey;
+  var info = adminAllPhones[owner];
+  return (info && (info.lastDriver || info.name)) || d.name || owner;
+}).join('、');
 
   var rule = oilRules.find(function(r){
     return r.mode === 'coop'
