@@ -2251,7 +2251,7 @@ function getStdFuel(tank, from, to){
     '逸盛': {'高新':94, '聚合物':94, '双兔':93, '逸通':89, '恒鸣':84},
     '新材料': {'高新':88, '聚合物':88, '双兔':87, '逸通':83, '恒鸣':79}
   };
-  var v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
+   var v = (base39[from] && base39[from][to]) ? base39[from][to] : 0;
   if(String(tank || '39') === '45') v = Math.max(0, v - 3);
   return v;
 }
@@ -2393,13 +2393,11 @@ if(sumPeriodEl){
   var fuelBody = document.querySelector('#fuelTable tbody');
   fuelBody.innerHTML = '';
   fuel.forEach(function(f){
-    var fInfo = adminAllPhones[f.ownerPhone || ''];
-var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
     var tr = document.createElement('tr');
     tr.innerHTML = '<td class="' + ownerCls + '">' + esc(f.ownerPhone || '-') + '</td>' +
       '<td>' + esc(f.date) + '</td>' +
       '<td>' + esc(f.plate || '-') + '</td>' +
-      '<td>' + esc(fName) + '</td>' +
+      '<td>' + esc(f.person || '-') + '</td>' +
       '<td>' + Number(f.liters).toFixed(2) + '</td>' +
       '<td>' + esc(f.note || '-') + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">编辑</button>' +
@@ -2407,18 +2405,6 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
     fuelBody.appendChild(tr);
   });
 
-  var periodOwnerTrips = {};
-  data.forEach(function(r){
-    var key = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
-  });
-  var calcTypeElD = document.querySelector('input[name="calcType"]:checked');
-var calcTypeD = calcTypeElD ? calcTypeElD.value : 'load';
-var detailTripsMap = {};
-data.forEach(function(r){
-  var dk = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-  detailTripsMap[dk] = (detailTripsMap[dk] || 0) + Number(r.trips || 1);
-});
   var tbody = document.querySelector('#detailTable tbody');
   tbody.innerHTML = '';
   data.forEach(function(r, index){
@@ -2432,20 +2418,10 @@ data.forEach(function(r){
       '<td>' + esc(r.from) + '</td>' +
       '<td>' + esc(r.to) + '</td>' +
       '<td>' + esc(r.plate || '-') + '</td>' +
+      '<td>' + esc(r.driver || '-') + '</td>' +
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + stdFuel.toFixed(1) + '</td>' +
-    '<td>' + ((function(){
-  var pKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-  var mTrips = detailTripsMap[pkey] || 0;
-
-var price = getPrice(r.tank, r.to, mTrips);
-var cTypeEl = document.querySelector('input[name="calcType"]:checked');
-var cType = cTypeEl ? cTypeEl.value : 'load';
-var tons = cType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
-  var wage = tons * price + getSubsidy(r.from, r.to);
-  return wage.toFixed(2);
-})()) + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
     tbody.appendChild(tr);
@@ -2495,6 +2471,15 @@ var tons = cType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">编辑</button>' +
       '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button></td>';
     ruleBody.appendChild(tr);
+  });
+
+  var calcTypeEl = document.querySelector('input[name="calcType"]:checked');
+  var calcType = calcTypeEl ? calcTypeEl.value : 'load';
+
+  var periodOwnerTrips = {};
+  data.forEach(function(r){
+    var key = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
+    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
   });
 
   var map = {};
@@ -2560,8 +2545,7 @@ var tons = cType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0
   fuel.forEach(function(f){
     var period = settlePeriod(f.date);
     var owner = f.ownerPhone || '';
-    var ownerInfo = adminAllPhones[owner];
-var person = (ownerInfo && (ownerInfo.lastDriver || ownerInfo.name)) || f.person || '未填';
+    var person = f.person || '未填';
     var key = period + '||' + owner + '||' + person;
     if(!personFuelMap[key]){
       personFuelMap[key] = {period:period, owner:owner, person:person, count:0, liters:0, notes:[]};
@@ -2671,13 +2655,7 @@ var person = (ownerInfo && (ownerInfo.lastDriver || ownerInfo.name)) || f.person
           var pk = p.period + '||' + owner;
           periodDiffByOwner[pk] = (periodDiffByOwner[pk] || 0) + alloc;
         }
-        shares.push({
-  name: (adminAllPhones[owner] && (adminAllPhones[owner].lastDriver || adminAllPhones[owner].name)) || d.name || owner,
-  owner: owner,
-  trips: d.trips,
-  ratio: ratio,
-  alloc: alloc
-});
+        shares.push({ name: d.name, owner: owner, trips: d.trips, ratio: ratio, alloc: alloc });
       });
     }
     poolRows.push({
@@ -2730,11 +2708,9 @@ Object.values(coopPools).forEach(function(p){
   }
 
   var names = Object.keys(p.drivers).map(function(dkey){
-  var d = p.drivers[dkey];
-  var owner = d.owner || dkey;
-  var info = adminAllPhones[owner];
-  return (info && (info.lastDriver || info.name)) || d.name || owner;
-}).join('、');
+    var d = p.drivers[dkey];
+    return d.name || d.owner || dkey;
+  }).join('、');
 
   var rule = oilRules.find(function(r){
     return r.mode === 'coop'
@@ -2747,11 +2723,9 @@ Object.values(coopPools).forEach(function(p){
 
   var diffClass = p.diff > 0 ? 'positive' : (p.diff < 0 ? 'negative' : '');
   var diffSign = p.diff > 0 ? '+' : (p.diff < 0 ? '-' : '');
- var shareText = shares.map(function(s){
-  var info = adminAllPhones[s.owner];
-  var nm = (info && (info.lastDriver || info.name)) || s.name || s.owner || '未知';
-  return nm + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
-}).join('；') || '-';
+  var shareText = shares.map(function(s){
+    return (s.name || s.owner || '未知') + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
+  }).join('；') || '-';
 
   var tr = document.createElement('tr');
   tr.innerHTML = '<td>' + esc(p.period) + '月结</td>' +
