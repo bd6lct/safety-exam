@@ -1151,7 +1151,8 @@ sel.innerHTML = '<option value="all">全部人员</option>';
 list.forEach(function(p){
   var opt = document.createElement('option');
   opt.value = p;
-  var nm = ownerNameMap[p] || '';
+  var info = adminAllPhones[p];
+var nm = (info && (info.lastDriver || info.name)) || ownerNameMap[p] || '';
   opt.textContent = (nm ? nm + '（' + p + '）' : p) + (p === currentPhone ? '（本账号）' : '');
   sel.appendChild(opt);
 });
