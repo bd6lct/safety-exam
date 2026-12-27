@@ -1371,9 +1371,9 @@ async function showAdminResetPassword(){
   if(adminPass === null) return;
   if(!adminPass){ showToast('请填写管理员密码'); return; }
 
-  var confirmText = await promptModal('注销账号 ' + targetPhone + ' 将删除该账号及其全部工作/加油/加班/规则数据，且不可恢复！\n请输入 DELETE 确认：');
+  var confirmText = await promptModal('注销账号 ' + targetPhone + ' 将删除该账号及其全部工作/加油/加班/规则数据，且不可恢复！\n请输入 888888 确认：');
 if(confirmText === null) return;
-if(confirmText.trim().toUpperCase() !== '888888'){ showToast('输入不正确，已取消'); return; }
+if(confirmText.trim() !== '888888'){ showToast('输入不正确，已取消'); return; }
 
   var res = await dbClient.rpc('admin_delete_user', {
     p_admin_phone: currentPhone,
