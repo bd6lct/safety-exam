@@ -2418,7 +2418,9 @@ var fName = (fInfo && (fInfo.lastDriver || fInfo.name)) || f.person || '-';
       '<td>' + esc(r.from) + '</td>' +
       '<td>' + esc(r.to) + '</td>' +
       '<td>' + esc(r.plate || '-') + '</td>' +
-      '<td>' + esc(r.driver || '-') + '</td>' +
+    var dInfo = adminAllPhones[r.ownerPhone || ''];
+var dName = (dInfo && (dInfo.lastDriver || dInfo.name)) || r.driver || '-';
+      '<td>' + esc(dName) + '</td>' +
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + stdFuel.toFixed(1) + '</td>' +
