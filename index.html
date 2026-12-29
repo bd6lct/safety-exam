@@ -2195,7 +2195,7 @@ async function addOilRule(){
       mode: mode,
       group_name: groupName,
       partner_phone: partner,
-      status: mode === 'coop' ? 'pending' : 'confirmed',
+      confirmed_by: targetOwner,
       confirmed_by: mode === 'coop' ? '' : targetOwner,
       confirmed_at: mode === 'coop' ? null : new Date().toISOString(),
       note: note
@@ -2281,7 +2281,24 @@ async function delOilRule(id){
   await loadAll();
   showToast('已删除成功');
 }
+async function withdrawOilRule(id){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var rule = oilRules.find(function(x){ return x.id === id; });
+  if(!rule) return;
+  if(!isAdmin && rule.ownerPhone !== currentPhone){
+    showToast('只有发起方可以撤回'); return;
+  }
+  var ok = await confirmModal('确认撤回这条合油/换车规则吗？');
+  if(!ok) return;
+  var q = dbClient.from('oil_group_rules').update({ status: 'withdrawn' }).eq('id', id);
+  if(!isAdmin) q = q.eq('owner_phone', currentPhone);
+  var res = await q;
+  if(res.error){ alertModal('撤回失败：' + res.error.message); return; }
+  showToast('已撤回');
+  await loadAll();
+}
 
+  
 async function confirmOilRule(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var rule = oilRules.find(function(x){ return x.id === id; });
@@ -2651,7 +2668,11 @@ function render(){
     if(rule.mode === 'coop' && rule.status === 'pending' && (rule.partnerPhone === currentPhone || isAdmin)){
       opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="confirmOilRule(' + rule.id + ')">确认合油</button>';
       opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="rejectOilRule(' + rule.id + ')">拒绝</button>';
-    }
+}
+
+      if(rule.status === 'pending' && (rule.ownerPhone === currentPhone || isAdmin)){
+  opBtns += '<button class="gray" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="withdrawOilRule(' + rule.id + ')">撤回</button>';
+}
     opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">编辑</button>';
     opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button>';
 
