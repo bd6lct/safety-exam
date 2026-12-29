@@ -2195,8 +2195,9 @@ async function addOilRule(){
       mode: mode,
       group_name: groupName,
       partner_phone: partner,
+      status: mode === 'coop' ? 'pending' : 'confirmed',
+confirmed_by: targetOwner,
       confirmed_by: targetOwner,
-      confirmed_by: mode === 'coop' ? '' : targetOwner,
       confirmed_at: mode === 'coop' ? null : new Date().toISOString(),
       note: note
     });
