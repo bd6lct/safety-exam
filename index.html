@@ -782,7 +782,12 @@ function switchSubTab(tab){
   document.getElementById(map[tab]).classList.remove('hidden');
   var activeBtn = document.getElementById('subTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
   if(activeBtn) activeBtn.classList.add('active');
-  window.scrollTo({top:0, behavior:'smooth'});
+  if(tab === 'group'){
+  var rd = document.getElementById('ruleDriver');
+  var dv = (document.getElementById('driver').value || '').trim();
+  if(rd) rd.placeholder = dv ? ('如 ' + dv + '，可留空') : '如工作首页填写的驾驶员，可留空';
+}
+window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function loadUserPrefs(){
@@ -3169,8 +3174,10 @@ loadUserPrefs();
 syncInputsFromPrefs();
 
 var ruleDriverEl = document.getElementById('ruleDriver');
-if(ruleDriverEl) ruleDriverEl.placeholder = '如 ' + (lastDriver || currentPhone || '') + '，可留空';
-
+if(ruleDriverEl){
+  var dv0 = (document.getElementById('driver').value || lastDriver || '').trim();
+  ruleDriverEl.placeholder = dv0 ? ('如 ' + dv0 + '，可留空') : '如工作首页填写的驾驶员，可留空';
+}
 loadSupabaseScript(function(ok){
   if(ok){
     dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
