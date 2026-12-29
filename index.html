@@ -39,8 +39,7 @@
   .positive{color:#d9363e}
   .hidden{display:none !important}
   #loginBox{max-width:460px;margin:40px auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-  #loginBox h1{font-size:20px;text-align:center;margin:0 0 4px 0}
-.login-subtitle{text-align:center;font-size:14px;color:#333;margin:0 0 12px 0}
+  #loginBox h1{font-size:20px;text-align:center}
   .login-tabs{display:flex;gap:8px;margin:12px 0}
   .login-tabs button{flex:1;margin:0}
   .login-panel{display:none}
@@ -124,8 +123,8 @@
 </div>
 
 <div id="loginBox">
-  <h1>PTA吨工资及油耗统计</h1>
-<div class="login-subtitle">（仅供内部使用）</div>
+  <h1 style="color:#000000;">PTA吨工资及油耗统计</h1>
+  <div style="text-align:center;font-size:14px;color:#000000;font-weight:700;margin:-6px 0 12px 0;">（仅供内部使用）</div>
   <div class="login-tabs">
     <button onclick="switchLoginTab('login')" id="tabBtnLogin">登录</button>
     <button class="gray" onclick="switchLoginTab('register')" id="tabBtnRegister">注册</button>
@@ -285,11 +284,9 @@
           <option value="all">全部</option>
         </select>
       </div>
-      <button class="red" onclick="batchDeleteWork()" style="margin-bottom:10px">批量删除选中</button>
       <table id="detailTable">
         <thead>
           <tr>
-            <th><input type="checkbox" id="workCheckAll" onchange="toggleAllWork(this.checked)" style="width:auto;height:auto;margin:0"></th>
             <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
             <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>本趟工资(元)</th><th>操作</th>
           </tr>
@@ -775,6 +772,11 @@ function updateTopGreeting(){
 }
 
 function switchSubTab(tab){
+  if(tab !== 'work' && editingWorkId !== null) cancelWorkEdit();
+  if(tab !== 'fuel' && editingFuelId !== null) cancelFuelEdit();
+  if(tab !== 'ot' && editingOtId !== null) cancelOvertimeEdit();
+  if(tab !== 'group' && editingRuleId !== null) cancelOilRuleEdit();
+
   var map = { work:'subWork', fuel:'subFuel', detail:'subDetail', ot:'subOt', group:'subGroup', sum:'subSum', help:'subHelp' };
   Object.keys(map).forEach(function(k){
     document.getElementById(map[k]).classList.add('hidden');
@@ -784,12 +786,7 @@ function switchSubTab(tab){
   document.getElementById(map[tab]).classList.remove('hidden');
   var activeBtn = document.getElementById('subTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
   if(activeBtn) activeBtn.classList.add('active');
-  if(tab === 'group'){
-  var rd = document.getElementById('ruleDriver');
-  var dv = (document.getElementById('driver').value || '').trim();
-  if(rd) rd.placeholder = dv ? ('如 ' + dv + '，可留空') : '如工作首页填写的驾驶员，可留空';
-}
-window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function loadUserPrefs(){
@@ -1683,13 +1680,15 @@ function showWorkEditMode(id){
   document.getElementById('workSaveBtn').classList.remove('hidden');
   document.getElementById('workCancelBtn').classList.remove('hidden');
 }
-function cancelWorkEdit(){
+  function cancelWorkEdit(){
   editingWorkId = null;
   document.getElementById('workEditTip').classList.add('hidden');
   document.getElementById('workSubmitBtn').classList.remove('hidden');
   document.getElementById('workSaveBtn').classList.add('hidden');
   document.getElementById('workCancelBtn').classList.add('hidden');
   syncInputsFromPrefs();
+  document.getElementById('loadTons').value = '';
+  document.getElementById('unloadTons').value = '';
 }
 function editRecord(id){
   var r = workData.find(function(x){ return x.id === id; });
@@ -1836,30 +1835,6 @@ async function addRecord(){
     submittingWork = false;
     btn.disabled = false; btn.textContent = oldText;
   }
-}
-
-function toggleAllWork(checked){
-  document.querySelectorAll('#detailTable .work-check').forEach(function(cb){
-    cb.checked = checked;
-  });
-}
-
-async function batchDeleteWork(){
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var checked = Array.prototype.slice.call(document.querySelectorAll('#detailTable .work-check:checked'));
-  if(checked.length === 0){ showToast('请先勾选要删除的工作记录'); return; }
-  var ids = checked.map(function(cb){ return Number(cb.value); });
-  var ok = await confirmModal('确认批量删除选中的 ' + ids.length + ' 条工作记录吗？');
-  if(!ok) return;
-  var viewAll = isAdmin && adminViewMode === 'all';
-  var q = dbClient.from('work_records').delete().in('id', ids);
-  if(!viewAll) q = q.eq('owner_phone', currentPhone);
-  var res = await q;
-  if(res.error){ alertModal('批量删除失败：' + res.error.message); return; }
-  var allCb = document.getElementById('workCheckAll');
-  if(allCb) allCb.checked = false;
-  await loadAll();
-  showToast('已批量删除 ' + ids.length + ' 条');
 }
 
 async function delRecord(id){
@@ -2203,8 +2178,7 @@ async function addOilRule(){
       group_name: groupName,
       partner_phone: partner,
       status: mode === 'coop' ? 'pending' : 'confirmed',
-confirmed_by: targetOwner,
-      confirmed_by: targetOwner,
+      confirmed_by: mode === 'coop' ? '' : targetOwner,
       confirmed_at: mode === 'coop' ? null : new Date().toISOString(),
       note: note
     });
@@ -2289,31 +2263,14 @@ async function delOilRule(id){
   await loadAll();
   showToast('已删除成功');
 }
-async function withdrawOilRule(id){
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var rule = oilRules.find(function(x){ return x.id === id; });
-  if(!rule) return;
-  if(!isAdmin && rule.ownerPhone !== currentPhone){
-    showToast('只有发起方可以撤回'); return;
-  }
-  var ok = await confirmModal('确认撤回这条合油/换车规则吗？');
-  if(!ok) return;
-  var q = dbClient.from('oil_group_rules').update({ status: 'withdrawn' }).eq('id', id);
-  if(!isAdmin) q = q.eq('owner_phone', currentPhone);
-  var res = await q;
-  if(res.error){ alertModal('撤回失败：' + res.error.message); return; }
-  showToast('已撤回');
-  await loadAll();
-}
 
-  
 async function confirmOilRule(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var rule = oilRules.find(function(x){ return x.id === id; });
   if(!rule) return;
-  if(!isAdmin && rule.partnerPhone !== currentPhone){
-    showToast('只有被邀请的账号可以确认'); return;
-  }
+  if(rule.partnerPhone !== currentPhone && !(isAdmin && adminViewMode === 'all')){
+  showToast('只有被邀请的账号或管理员管理全部视图可以确认'); return;
+}
   var ok = await confirmModal(
     '确认同意以下合油申请吗？\n' +
     '发起账号：' + (rule.ownerPhone || '-') + '\n' +
@@ -2327,7 +2284,7 @@ async function confirmOilRule(id){
     confirmed_by: currentPhone,
     confirmed_at: new Date().toISOString()
   }).eq('id', id);
-  if(!isAdmin) q = q.eq('partner_phone', currentPhone);
+  if(!(isAdmin && adminViewMode === 'all')) q = q.eq('partner_phone', currentPhone);
   var res = await q;
   if(res.error){ alertModal('确认失败：' + res.error.message); return; }
   showToast('已确认合油');
@@ -2338,13 +2295,13 @@ async function rejectOilRule(id){
   if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
   var rule = oilRules.find(function(x){ return x.id === id; });
   if(!rule) return;
-  if(!isAdmin && rule.partnerPhone !== currentPhone){
-    showToast('只有被邀请的账号可以拒绝'); return;
-  }
+ if(rule.partnerPhone !== currentPhone && !(isAdmin && adminViewMode === 'all')){
+  showToast('只有被邀请的账号或管理员管理全部视图可以拒绝'); return;
+}
   var ok = await confirmModal('拒绝这条合油请求吗？');
   if(!ok) return;
   var q = dbClient.from('oil_group_rules').update({ status: 'rejected' }).eq('id', id);
-  if(!isAdmin) q = q.eq('partner_phone', currentPhone);
+  if(!(isAdmin && adminViewMode === 'all')) q = q.eq('partner_phone', currentPhone);
   var res = await q;
   if(res.error){ alertModal('拒绝失败：' + res.error.message); return; }
   showToast('已拒绝');
@@ -2608,35 +2565,34 @@ function render(){
     periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
   });
 
-  var tbody = document.querySelector('#detailTable tbody');
-  tbody.innerHTML = '';
-  data.forEach(function(r, index){
-    var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
-    var poKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
-    var monthTrips = periodOwnerTrips[poKey] || 0;
-    var price = getPrice(r.tank, r.to, monthTrips);
-    var tons = calcType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
-    var sub = getSubsidy(r.from, r.to);
-    var tripWage = tons * price + sub;
+ var tbody = document.querySelector('#detailTable tbody');
+tbody.innerHTML = '';
+data.forEach(function(r, index){
+  var stdFuel = getStdFuel(r.tank, r.from, r.to) * Number(r.trips || 1);
+  var poKey = settlePeriod(r.date) + '||' + (r.ownerPhone || '');
+  var monthTrips = periodOwnerTrips[poKey] || 0;
+  var price = getPrice(r.tank, r.to, monthTrips);
+  var tons = calcType === 'load' ? Number(r.loadTons || 0) : Number(r.unloadTons || 0);
+  var sub = getSubsidy(r.from, r.to);
+  var tripWage = tons * price + sub;
 
-    var tr = document.createElement('tr');
-    tr.innerHTML = '<td><input type="checkbox" class="work-check" value="' + r.id + '" style="width:auto;height:auto;margin:0"></td>' +
-      '<td>' + (index + 1) + '</td>' +
-      '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
-      '<td>' + esc(r.date) + '</td>' +
-      '<td>' + esc(r.tank || '39') + '方</td>' +
-      '<td>' + esc(r.from) + '</td>' +
-      '<td>' + esc(r.to) + '</td>' +
-      '<td>' + esc(r.plate || '-') + '</td>' +
-      '<td>' + esc((adminAllPhones[r.ownerPhone || ''] && (adminAllPhones[r.ownerPhone || ''].lastDriver || adminAllPhones[r.ownerPhone || ''].name)) || r.driver || '-') + '</td>' +
-      '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
-      '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
-      '<td>' + stdFuel.toFixed(1) + '</td>' +
-      '<td>' + tripWage.toFixed(2) + '</td>' +
-      '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
-      '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
-    tbody.appendChild(tr);
-  });
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + (index + 1) + '</td>' +
+    '<td class="' + ownerCls + '">' + esc(r.ownerPhone || '-') + '</td>' +
+    '<td>' + esc(r.date) + '</td>' +
+    '<td>' + esc(r.tank || '39') + '方</td>' +
+    '<td>' + esc(r.from) + '</td>' +
+    '<td>' + esc(r.to) + '</td>' +
+    '<td>' + esc(r.plate || '-') + '</td>' +
+    '<td>' + esc(r.driver || '-') + '</td>' +
+    '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
+    '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
+    '<td>' + stdFuel.toFixed(1) + '</td>' +
+    '<td>' + tripWage.toFixed(2) + '</td>' +
+    '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
+    '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
+  tbody.appendChild(tr);
+});
 
   var otBody = document.querySelector('#overtimeTable tbody');
   otBody.innerHTML = '';
@@ -2672,18 +2628,24 @@ function render(){
     var ownerText = ownerName ? (ownerName + '（' + rule.ownerPhone + '）') : (rule.ownerPhone || '-');
     var partnerText = rule.partnerPhone ? (partnerName ? (partnerName + '（' + rule.partnerPhone + '）') : rule.partnerPhone) : '-';
 
-    var opBtns = '';
-    if(rule.mode === 'coop' && rule.status === 'pending' && (rule.partnerPhone === currentPhone || isAdmin)){
-      opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="confirmOilRule(' + rule.id + ')">确认合油</button>';
-      opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="rejectOilRule(' + rule.id + ')">拒绝</button>';
-}
+  var opBtns = '';
+var isAllAdmin = isAdmin && adminViewMode === 'all';
 
-      if(rule.status === 'pending' && (rule.ownerPhone === currentPhone || isAdmin)){
-  opBtns += '<button class="gray" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="withdrawOilRule(' + rule.id + ')">撤回</button>';
-}
-    opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">编辑</button>';
+if(rule.mode === 'coop' && rule.status === 'pending'){
+  if(rule.ownerPhone === currentPhone){
+    opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="delOilRule(' + rule.id + ')">撤回</button>';
+  }
+  if(rule.partnerPhone === currentPhone || isAllAdmin){
+    opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="confirmOilRule(' + rule.id + ')">确认合油</button>';
+    opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="rejectOilRule(' + rule.id + ')">拒绝</button>';
+  }
+  if(isAllAdmin){
     opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button>';
-
+  }
+}else{
+  opBtns += '<button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editOilRule(' + rule.id + ')">修改</button>';
+  opBtns += '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delOilRule(' + rule.id + ')">删除</button>';
+}
     tr.innerHTML =
       '<td>' + esc(ownerText) + '</td>' +
       '<td>' + esc(rule.plate || '-') + '</td>' +
@@ -3174,12 +3136,12 @@ if(oilPriceEl){
 
 loadUserPrefs();
 syncInputsFromPrefs();
-
 var ruleDriverEl = document.getElementById('ruleDriver');
 if(ruleDriverEl){
   var dv0 = (document.getElementById('driver').value || lastDriver || '').trim();
   ruleDriverEl.placeholder = dv0 ? ('如 ' + dv0 + '，可留空') : '如工作首页填写的驾驶员，可留空';
 }
+
 loadSupabaseScript(function(ok){
   if(ok){
     dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
