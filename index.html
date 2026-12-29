@@ -2566,7 +2566,7 @@ function render(){
     tr.innerHTML = '<td class="' + ownerCls + '">' + esc(f.ownerPhone || '-') + '</td>' +
       '<td>' + esc(f.date) + '</td>' +
       '<td>' + esc(f.plate || '-') + '</td>' +
-      '<td>' + esc(f.person || '-') + '</td>' +
+      '<td>' + esc((adminAllPhones[f.ownerPhone || ''] && (adminAllPhones[f.ownerPhone || ''].lastDriver || adminAllPhones[f.ownerPhone || ''].name)) || f.person || '-') + '</td>' +
       '<td>' + Number(f.liters).toFixed(2) + '</td>' +
       '<td>' + esc(f.note || '-') + '</td>' +
       '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editFuel(' + f.id + ')">编辑</button>' +
@@ -2603,7 +2603,7 @@ function render(){
       '<td>' + esc(r.from) + '</td>' +
       '<td>' + esc(r.to) + '</td>' +
       '<td>' + esc(r.plate || '-') + '</td>' +
-      '<td>' + esc(r.driver || '-') + '</td>' +
+      '<td>' + esc((adminAllPhones[r.ownerPhone || ''] && (adminAllPhones[r.ownerPhone || ''].lastDriver || adminAllPhones[r.ownerPhone || ''].name)) || r.driver || '-') + '</td>' +
       '<td>' + (r.loadTons ? Number(r.loadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
       '<td>' + stdFuel.toFixed(1) + '</td>' +
@@ -2735,7 +2735,7 @@ function render(){
   fuel.forEach(function(f){
     var period = settlePeriod(f.date);
     var owner = f.ownerPhone || '';
-    var person = f.person || '未填';
+    var person = (adminAllPhones[owner] && (adminAllPhones[owner].lastDriver || adminAllPhones[owner].name)) || f.person || '未填';
     var key = period + '||' + owner + '||' + person;
     if(!personFuelMap[key]){
       personFuelMap[key] = {period:period, owner:owner, person:person, count:0, liters:0};
@@ -2885,17 +2885,21 @@ function render(){
       });
     }
 
-    var names = Object.keys(p.drivers).map(function(dkey){
-      var d = p.drivers[dkey];
-      return d.name || d.owner || dkey;
-    }).join('、');
+ var names = Object.keys(p.drivers).map(function(dkey){
+  var d = p.drivers[dkey];
+  var owner = d.owner || dkey;
+  var info = adminAllPhones[owner];
+  return (info && (info.lastDriver || info.name)) || d.name || owner;
+}).join('、');
 
     var dateRange = (p.startDate || '-') + ' ~ ' + (p.endDate || '持续');
     var diffClass = p.diff > 0 ? 'positive' : (p.diff < 0 ? 'negative' : '');
     var diffSign = p.diff > 0 ? '+' : (p.diff < 0 ? '-' : '');
-    var shareText = shares.map(function(s){
-      return (s.name || s.owner || '未知') + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
-    }).join('；') || '-';
+   var shareText = shares.map(function(s){
+  var info = adminAllPhones[s.owner];
+  var nm = (info && (info.lastDriver || info.name)) || s.name || s.owner || '未知';
+  return nm + ':' + s.trips + '趟(' + (s.ratio*100).toFixed(1) + '%)→' + (s.alloc >= 0 ? '+' : '') + s.alloc.toFixed(1) + 'L';
+}).join('；') || '-';
 
     var tr = document.createElement('tr');
     tr.innerHTML = '<td>' + esc(p.period) + '月结</td>' +
