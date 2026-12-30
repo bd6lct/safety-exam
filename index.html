@@ -424,7 +424,7 @@
       <table id="groupFuelSumTable">
         <thead>
           <tr>
-            <th>月结周期</th><th>车牌号</th><th>分组模式/组名</th><th>日期段</th><th>总趟数</th>
+            <th>月结周期</th><th>车牌号</th><th>合油组员</th><th>日期段</th><th>总趟数</th>
             <th>整车标准油耗(L)</th><th>整车实际加油(L)</th><th>整车盈亏(L)</th><th>趟数比例分摊明细</th>
           </tr>
         </thead>
@@ -989,14 +989,22 @@ async function confirmPlateChange(inp){
   if(!newVal){ inp.value = lastPlate; showToast('车牌号不能为空'); return; }
   var ok = await confirmModal('车牌号将由 “' + (lastPlate || '空') + '” 更新为 “' + newVal + '”确定吗？');
   if(!ok){ inp.value = lastPlate; return; }
-  lastPlate = newVal;
-  if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
-  await saveCloudPrefs();
-  syncFuelDefaultsFromPrefs();
-  updateRememberedStyles();
-  showToast('默认车牌已改为：' + newVal);
-  await loadAll();
+  var oldPlate = lastPlate;
+lastPlate = newVal;
+if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
+await saveCloudPrefs();
+if(oldPlate && oldPlate !== newVal){
+  try{
+    await dbClient.from('oil_group_rules').update({ end_date: todayStr() })
+      .eq('plate', oldPlate)
+      .eq('status', 'confirmed')
+      .or('owner_phone.eq.' + currentPhone + ',partner_phone.eq.' + currentPhone);
+  }catch(e){ console.error(e); }
 }
+syncFuelDefaultsFromPrefs();
+updateRememberedStyles();
+showToast('默认车牌已改为：' + newVal);
+await loadAll();
 
 async function confirmDriverChange(inp){
   if(editingWorkId !== null) return;
@@ -1655,7 +1663,8 @@ async function loadAll(){
         if(u.phone){
           adminAllPhones[u.phone] = {
             name: u.name || '',
-            lastDriver: u.last_driver || ''
+lastDriver: u.last_driver || '',
+lastPlate: u.last_plate || ''
           };
         }
       });
@@ -2147,6 +2156,11 @@ async function addOilRule(){
     if(!/^[0-9]+$/.test(partner)){ showToast('对方账号必须是纯数字'); return; }
     if(partner === getTargetOwnerPhone()){ showToast('对方账号不能是自己'); return; }
     if(!groupName) groupName = plate + '合油组';
+    var pInfo = adminAllPhones[partner];
+var partnerPlate = (pInfo && pInfo.lastPlate) || '';
+if(!lastPlate){ showToast('请先设置本账号车牌，再申请合油'); return; }
+if(!partnerPlate){ showToast('对方账号未设置车牌，不能申请合油'); return; }
+if(lastPlate !== partnerPlate){ showToast('两个账号车牌不同，不能申请合油'); return; }
   } else {
     partner = '';
     groupName = '';
