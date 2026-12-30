@@ -989,14 +989,13 @@ async function confirmPlateChange(inp){
   if(!newVal){ inp.value = lastPlate; showToast('车牌号不能为空'); return; }
   var ok = await confirmModal('车牌号将由 “' + (lastPlate || '空') + '” 更新为 “' + newVal + '”确定吗？');
   if(!ok){ inp.value = lastPlate; return; }
-  var oldPlate = lastPlate;
-lastPlate = newVal;
+ lastPlate = newVal;
 if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
 await saveCloudPrefs();
-if(oldPlate && oldPlate !== newVal){
-  try{
-    await dbClient.from('oil_group_rules').update({ end_date: todayStr() })
-      .eq('plate', oldPlate)
+syncFuelDefaultsFromPrefs();
+updateRememberedStyles();
+showToast('默认车牌已改为：' + newVal);
+await loadAll();
       .eq('status', 'confirmed')
       .or('owner_phone.eq.' + currentPhone + ',partner_phone.eq.' + currentPhone);
   }catch(e){ console.error(e); }
