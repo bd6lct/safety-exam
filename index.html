@@ -1032,7 +1032,11 @@ async function confirmDriverChange(inp){
   if(!ok){ inp.value = lastDriver; return; }
   lastDriver = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
-  await saveCloudPrefs();
+  var targetOwner = (isAdmin && adminViewMode === 'all' && adminUserFilter !== 'all') ? adminUserFilter : currentPhone;
+if(ensureDbClient()){
+  await dbClient.from('app_users').update({ last_driver: newVal }).eq('phone', targetOwner);
+  await dbClient.from('work_records').update({ driver: newVal }).eq('owner_phone', targetOwner);
+}
   syncFuelDefaultsFromPrefs();
   updateRememberedStyles();
   updateTopGreeting();
