@@ -1020,6 +1020,9 @@ async function confirmDriverChange(inp){
       alertModal(row.msg || row.message || '更新失败');
       return;
     }
+    if(ensureDbClient() && adminUserFilter && adminUserFilter !== 'all'){
+  await dbClient.from('work_records').update({ driver: v }).eq('owner_phone', adminUserFilter);
+}
     adminOtherPrefs.driver = v;
     showToast('已更新对方驾驶员');
     await loadAll();
