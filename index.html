@@ -987,7 +987,7 @@ async function confirmPlateChange(inp){
   var newVal = inp.value.trim();
   if(newVal === lastPlate) return;
   if(!newVal){ inp.value = lastPlate; showToast('车牌号不能为空'); return; }
-  var ok = await confirmModal('确认把默认车牌从 “' + (lastPlate || '空') + '” 改成 “' + newVal + '” 吗？\n将同步修改该账号历史记录。');
+  var ok = await confirmModal('车牌号将由 “' + (lastPlate || '空') + '” 更新为 “' + newVal + '”确定吗？');
   if(!ok){ inp.value = lastPlate; return; }
   lastPlate = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_plate'), newVal);
@@ -1031,7 +1031,7 @@ async function confirmDriverChange(inp){
   var newVal = inp.value.trim();
   if(newVal === lastDriver) return;
   if(!newVal){ inp.value = lastDriver; showToast('驾驶员不能为空'); return; }
-  var ok = await confirmModal('确认把默认驾驶员从 “' + (lastDriver || '空') + '” 改成 “' + newVal + '” 吗？\n将同步修改该账号历史记录（不动对班加油人）。');
+  var ok = await confirmModal('驾驶员将由 “' + (lastDriver || '空') + '” 更新为 “' + newVal + '” 确定吗？\n将同步修改该账号历史记录驾驶员名字（不动对班加油人）。');
   if(!ok){ inp.value = lastDriver; return; }
   lastDriver = newVal;
   if(currentPhone) localStorage.setItem(userKey('hengyi_last_driver'), newVal);
