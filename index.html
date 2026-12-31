@@ -1242,6 +1242,15 @@ async function doLogin(){
   var loginSucceeded = false;
 
   try{
+var authRes = await dbClient.auth.signInWithPassword({
+  email: phone + '@pta.example.com',
+  password: pass
+});
+if(authRes.error || !authRes.data || !authRes.data.session){
+  showToast('密码错误或纯数字账号（如手机号）不存在');
+  document.getElementById('loginPassword').value = '';
+  return;
+}
     var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
     if(res.error){
       showToast('密码错误或纯数字账号（如手机号）不存在');
@@ -1425,6 +1434,7 @@ async function showAdminDeleteUser(){
 }
 
 async function doLogout(){
+  try{ if(dbClient && dbClient.auth){ await dbClient.auth.signOut(); } }catch(e){}
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(PASS_KEY);
   localStorage.removeItem(REMEMBER_KEY);
@@ -1446,6 +1456,30 @@ async function checkLoginOnLoad(){
   if(btn){ btn.disabled = true; btn.textContent = '登录中...'; }
 
   try{
+   var authRes = await dbClient.auth.signInWithPassword({
+  email: currentPhone + '@pta.example.com',
+  password: currentPass
+});
+if(authRes.error || !authRes.data || !authRes.data.session){
+  var aemsg = (authRes.error && authRes.error.message) || '';
+  var isANetwork = /fetch|network|timeout|Failed to|Load failed/i.test(aemsg);
+  if(isANetwork){
+    if(btn){ btn.disabled = false; btn.textContent = oldText; }
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('appArea').classList.add('hidden');
+    showToast('网络异常，请稍后刷新重试');
+    return;
+  }
+  currentPass = '';
+  localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(PASS_KEY);
+  localStorage.removeItem(REMEMBER_KEY);
+  localStorage.removeItem(IS_ADMIN_KEY);
+  if(btn){ btn.disabled = false; btn.textContent = oldText; }
+  document.getElementById('loginBox').classList.remove('hidden');
+  document.getElementById('appArea').classList.add('hidden');
+  return;
+}
     var res = await dbClient.rpc('login_user', { p_phone: currentPhone, p_password: currentPass });
     if(res.error){
       var emsg = res.error.message || '';
@@ -1614,8 +1648,8 @@ async function loadAll(){
         });
         var platesA = Object.keys(plateSetA);
         if(platesA.length > 0){
-          var swA = await dbClient.from('work_records').select('*').in('plate', platesA).order('date',{ascending:true}).order('id',{ascending:true});
-          var sfA = await dbClient.from('fuel_records').select('*').in('plate', platesA).order('date',{ascending:true}).order('id',{ascending:true});
+          var sw = await dbClient.rpc('get_vehicle_work', { p_plates: platesA });
+var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
           vehicleWorkData = mergeRawRows(w.data || [], (swA && swA.data) || []).map(mapWorkRow);
           vehicleFuelData = mergeRawRows(f.data || [], (sfA && sfA.data) || []).map(mapFuelRow);
         } else {
@@ -1634,8 +1668,8 @@ async function loadAll(){
       });
       var plates = Object.keys(plateSet);
       if(plates.length > 0){
-        var sw = await dbClient.from('work_records').select('*').in('plate', plates).order('date',{ascending:true}).order('id',{ascending:true});
-        var sf = await dbClient.from('fuel_records').select('*').in('plate', plates).order('date',{ascending:true}).order('id',{ascending:true});
+        var sw = await dbClient.rpc('get_vehicle_work', { p_plates: plates });
+var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: plates });
         if(sw.error) console.error(sw.error);
         if(sf.error) console.error(sf.error);
         var mergedW = mergeRawRows(w.data || [], (sw && sw.data) || []);
@@ -2148,8 +2182,8 @@ async function addOilRule(){
     if(!/^[0-9]+$/.test(partner)){ showToast('对方账号必须是纯数字'); return; }
     if(partner === getTargetOwnerPhone()){ showToast('对方账号不能是自己'); return; }
     if(!groupName) groupName = plate + '合油组';
-    var pInfo = adminAllPhones[partner];
-var partnerPlate = (pInfo && pInfo.lastPlate) || '';
+  var pRes = await dbClient.rpc('get_partner_plate', { p_partner_phone: partner });
+var partnerPlate = (pRes && pRes.data) ? String(pRes.data) : '';
 if(!lastPlate){ showToast('请先设置本账号车牌，再申请合油'); return; }
 if(!partnerPlate){ showToast('对方账号未设置车牌，不能申请合油'); return; }
 if(lastPlate !== partnerPlate){ showToast('两个账号车牌不同，不能申请合油'); return; }
