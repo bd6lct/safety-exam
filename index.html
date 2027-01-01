@@ -2456,7 +2456,12 @@ async function rejectOilRule(id){
     return (data || []).map(row => {
       const item = {};
       columns.forEach(col => {
-        item[col.title] = safeText(row[col.key]);
+        var val = row[col.key];
+if(typeof col.transform === 'function'){
+  val = col.transform(val);
+}
+item[col.title] = safeText(val);
+
       });
       return item;
     });
@@ -2475,7 +2480,8 @@ async function rejectOilRule(id){
       { key: 'load_tons', title: '装货吨数' },
       { key: 'unload_tons', title: '卸货吨数' },
       { key: 'owner_phone', title: '归属账号' },
-      { key: 'created_at', title: '创建时间' }
+      { key: 'created_at', title: '创建时间', transform: toBeijingTime }
+
     ], q => q.eq('is_deleted', false));
 workRows.sort(function(a, b){
   var da = String(a.date || '').slice(0, 10);
@@ -2484,6 +2490,14 @@ workRows.sort(function(a, b){
   if(da > db) return 1;
   return Number(a.created_at || 0) - Number(b.created_at || 0);
 });
+function toBeijingTime(v){
+  if(!v) return '';
+  var d = new Date(v);
+  if(isNaN(d.getTime())) return String(v);
+  var p = function(n){ return String(n).padStart(2, '0'); };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
 
     const detailRows = (function(){
   var calcType = 'load';
