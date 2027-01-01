@@ -2496,15 +2496,7 @@ async function rejectOilRule(id){
       { key: 'created_at', title: '创建时间' }
     ], q => q.eq('is_deleted', false));
 
-    const recordsRows = await exportTable('records', [
-      { key: 'driver_name', title: '驾驶员' },
-      { key: 'car_no', title: '车牌号' },
-      { key: 'load_place', title: '装货地' },
-      { key: 'unload_place', title: '卸货地' },
-      { key: 'load_ton', title: '装货吨数' },
-      { key: 'unload_ton', title: '卸货吨数' },
-      { key: 'created_at', title: '创建时间' }
-    ]);
+   const recordsRows = [];
 
     const workbook = XLSX.utils.book_new();
 
