@@ -728,9 +728,9 @@ async function exportMyData(){
   try{
     var viewAll=isAdmin&&adminViewMode==='all';
     var target=viewAll&&adminUserFilter&&adminUserFilter!=='all'?adminUserFilter:currentPhone;
-    var wq=dbClient.from('work_records').select('*,created_at,updated_at').order('date',{ascending:true}).order('id',{ascending:true});
-    var fq=dbClient.from('fuel_records').select('*,created_at,updated_at').order('date',{ascending:true}).order('id',{ascending:true});
-    var oq=dbClient.from('overtime_records').select('*,created_at,updated_at').order('date',{ascending:true}).order('id',{ascending:true});
+    var wq=dbClient.from('work_records').select('*').order('date',{ascending:true}).order('id',{ascending:true});
+    var fq=dbClient.from('fuel_records').select('*').order('date',{ascending:true}).order('id',{ascending:true});
+    var oq=dbClient.from('overtime_records').select('*').order('date',{ascending:true}).order('id',{ascending:true});
     if(!viewAll||(viewAll&&adminUserFilter&&adminUserFilter!=='all')){
       wq=wq.eq('owner_phone',target);fq=fq.eq('owner_phone',target);oq=oq.eq('owner_phone',target);
     }
@@ -1302,7 +1302,7 @@ async function loadOtherUserPrefs(phone){
       pTo = d.last_to || '高新';
     }
     if(!pPlate || !pDriver){
-      var w = await dbClient.from('work_records').select('*,created_at,updated_at').eq('owner_phone', phone).order('date',{ascending:false}).order('id',{ascending:false}).limit(1);
+      var w = await dbClient.from('work_records').select('*').eq('owner_phone', phone).order('date',{ascending:false}).order('id',{ascending:false}).limit(1);
       if(w.data && w.data[0]){
         var r = w.data[0];
         if(!pPlate) pPlate = r.plate || '';
@@ -1739,14 +1739,14 @@ function mapWorkRow(x){
     id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
     plate: x.plate || '', driver: x.driver || '', trips: 1,
     loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0),
-    ownerPhone: x.owner_phone || '', createdAt: x.created_at || '', updatedAt: x.updated_at || ''
+    ownerPhone: x.owner_phone || '', createdAt: x.created_at || x.createdAt || '', updatedAt: x.updated_at || x.updatedAt || ''
   };
 }
 function mapFuelRow(x){
   return {
     id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '',
     plate: x.plate || '', person: x.fuel_person || '', ownerPhone: x.owner_phone || '',
-    createdAt: x.created_at || '', updatedAt: x.updated_at || ''
+    createdAt: x.created_at || x.createdAt || '', updatedAt: x.updated_at || x.updatedAt || ''
   };
 }
 function mergeRawRows(a, b){
@@ -1785,9 +1785,9 @@ async function loadAll(){
       };
     });
 
-    var wq = dbClient.from('work_records').select('*,created_at,updated_at').order('date', {ascending:true}).order('id', {ascending:true});
-    var fq = dbClient.from('fuel_records').select('*,created_at,updated_at').order('date', {ascending:true}).order('id', {ascending:true});
-    var oq = dbClient.from('overtime_records').select('*,created_at,updated_at').order('date', {ascending:true}).order('id', {ascending:true});
+    var wq = dbClient.from('work_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
+    var fq = dbClient.from('fuel_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
+    var oq = dbClient.from('overtime_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
 
     if(!viewAll){
       wq = wq.eq('owner_phone', currentPhone);
@@ -1804,7 +1804,7 @@ async function loadAll(){
     workData = (w.data || []).map(mapWorkRow);
     fuelData = (f.data || []).map(mapFuelRow);
     overtimeData = (o.data || []).map(function(x){
-      return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '', createdAt: x.created_at || '', updatedAt: x.updated_at || '' };
+      return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '', createdAt: x.created_at || x.createdAt || '', updatedAt: x.updated_at || x.updatedAt || '' };
     });
 
     if(viewAll){
