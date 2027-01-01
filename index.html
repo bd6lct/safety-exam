@@ -205,8 +205,8 @@
       <div class="row row-2">
         <div><label>装货单位</label>
           <select id="from" onchange="saveFrom(this.value)">
-            <option value="新材料">新材料</option>
             <option value="逸盛">逸盛</option>
+            <option value="新材料">新材料</option>
           </select>
         </div>
         <div><label>卸货单位</label>
@@ -525,6 +525,8 @@ var dbClient = null;
 var SUPABASE_CDN_LIST = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://unpkg.com/@supabase/supabase-js@2',
+  'https://cdn.bootcdn.net/ajax/libs/supabase-js/2.45.4/supabase.min.js',
+  'https://cdn.staticfile.net/supabase-js/2.45.4/supabase.min.js',
   'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
@@ -1648,8 +1650,9 @@ async function loadAll(){
         if(platesA.length > 0){
           var sw = await dbClient.rpc('get_vehicle_work', { p_plates: platesA });
 var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
-          vehicleWorkData = mergeRawRows(w.data || [], (swA && swA.data) || []).map(mapWorkRow);
-          vehicleFuelData = mergeRawRows(f.data || [], (sfA && sfA.data) || []).map(mapFuelRow);
+          vehicleWorkData = mergeRawRows(w.data || [], (sw && sw.data) || []).map(mapWorkRow);
+vehicleFuelData = mergeRawRows(f.data || [], (sf && sf.data) || []).map(mapFuelRow);
+
         } else {
           vehicleWorkData = workData.slice();
           vehicleFuelData = fuelData.slice();
