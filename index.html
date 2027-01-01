@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PTA吨工资及油耗统计</title>
+<!-- BUILD:20270102-B -->
 <style>
   body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:12px;background:#f5f6f8;color:#222}
   .top-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;background:#fff;padding:8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:50}
@@ -124,6 +125,7 @@
 
 <div id="loginBox">
   <h1 style="color:#222222;">PTA吨工资及油耗统计</h1>
+  <div style="text-align:center;font-size:12px;color:#999;margin:-8px 0 12px;">版本 20270102-B（北京时间·导出·强密码·登录日志）</div>
 <div style="text-align:center;font-size:14px;color:#222222;font-weight:400;margin:-4px 0 12px 0;">（仅供内部使用）</div>
   <div class="login-tabs">
     <button onclick="switchLoginTab('login')" id="tabBtnLogin">登录</button>
@@ -1797,9 +1799,14 @@ async function loadAll(){
 
     var res = await Promise.all([wq, fq, oq]);
     var w = res[0], f = res[1], o = res[2];
-    if(w.error) console.error(w.error);
-    if(f.error) console.error(f.error);
-    if(o.error) console.error(o.error);
+    var firstErr = w.error || f.error || o.error;
+    if(w.error) console.error('work_records', w.error);
+    if(f.error) console.error('fuel_records', f.error);
+    if(o.error) console.error('overtime_records', o.error);
+    if(firstErr){
+      var em = (firstErr.message || '') + (firstErr.hint ? '｜' + firstErr.hint : '');
+      alertModal('云端数据读取失败（数据没丢，只是这次没读到）：\n' + em);
+    }
 
     workData = (w.data || []).map(mapWorkRow);
     fuelData = (f.data || []).map(mapFuelRow);
