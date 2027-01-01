@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PTA吨工资及油耗统计</title>
-<!-- BUILD:20270102-B -->
+<!-- BUILD:20270102-D -->
 <style>
   body{font-family:"Microsoft YaHei",Arial,sans-serif;margin:12px;background:#f5f6f8;color:#222}
   .top-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;background:#fff;padding:8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:50}
@@ -125,7 +125,7 @@
 
 <div id="loginBox">
   <h1 style="color:#222222;">PTA吨工资及油耗统计</h1>
-  <div style="text-align:center;font-size:12px;color:#999;margin:-8px 0 12px;">版本 20270102-B（北京时间·导出·强密码·登录日志）</div>
+  <div style="text-align:center;font-size:12px;color:#999;margin:-8px 0 12px;">版本 20270102-D</div>
 <div style="text-align:center;font-size:14px;color:#222222;font-weight:400;margin:-4px 0 12px 0;">（仅供内部使用）</div>
   <div class="login-tabs">
     <button onclick="switchLoginTab('login')" id="tabBtnLogin">登录</button>
@@ -290,7 +290,7 @@
         <thead>
           <tr>
             <th>序号</th><th class="col-owner hidden">所属账号</th><th>日期</th><th>罐体</th><th>装货单位</th><th>卸货单位</th><th>车牌号</th><th>驾驶员</th>
-            <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>本趟工资(元)</th><th>操作</th>
+            <th>装货重量</th><th>卸货重量</th><th>本趟标准油耗(L)</th><th>本趟工资(元)</th><th>创建时间</th><th>操作</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -619,18 +619,36 @@ function esc(s){
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+function parseAnyTime(t){
+  var s = String(t || '').trim();
+  if(!s) return null;
+  var hasTz = /(Z|[+-]\d{2}:?\d{2})$/i.test(s);
+  var iso = s.replace(' ', 'T');
+  if(!hasTz) iso = iso + 'Z';           // 数据库里的值按 UTC 处理
+  var d = new Date(iso);
+  if(isNaN(d.getTime())){
+    var d2 = new Date(s);               // 兜底再试一次
+    return isNaN(d2.getTime()) ? null : d2;
+  }
+  return d;
+}
 function formatBeijingTime(t){
   if(!t) return '-';
-  var s = String(t).trim();
-  if(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(s) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(s)){
-    return s.replace('T',' ').slice(0,16);
+  var d = parseAnyTime(t);
+  if(!d) return String(t).replace('T',' ').slice(0,16);
+  return new Date(d.getTime() + 8 * 3600 * 1000).toISOString().slice(0,16).replace('T',' ');
+}
+function nowBeijingIso(){ return new Date().toISOString(); }   // 数据库统一存 UTC 时刻
+
+async function insertRecordWithTime(table, payload){
+  var body = Object.assign({}, payload);
+  body.created_at = nowBeijingIso();
+  var r = await dbClient.from(table).insert(body);
+  if(r.error && /created_at/i.test(r.error.message || '')){
+    delete body.created_at;
+    r = await dbClient.from(table).insert(body);
   }
-  var d = new Date(s);
-  if(isNaN(d.getTime())){
-    return s.replace('T',' ').slice(0,16);
-  }
-  d.setTime(d.getTime() + 8 * 3600 * 1000);
-  return d.toISOString().slice(0,16).replace('T',' ');
+  return r;
 }
 
 function validatePasswordStrength(password, phone, isAdminUser){
@@ -1827,10 +1845,15 @@ async function loadAll(){
         });
         var platesA = Object.keys(plateSetA);
         if(platesA.length > 0){
-          var sw = await dbClient.rpc('get_vehicle_work', { p_plates: platesA });
-var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
-          vehicleWorkData = mergeRawRows(w.data || [], (swA && swA.data) || []).map(mapWorkRow);
-          vehicleFuelData = mergeRawRows(f.data || [], (sfA && sfA.data) || []).map(mapFuelRow);
+          var swA = null, sfA = null;
+          try{ swA = await dbClient.rpc('get_vehicle_work', { p_plates: platesA }); }catch(e1){ swA = null; }
+          try{ sfA = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA }); }catch(e2){ sfA = null; }
+          if(swA && swA.error) console.error('get_vehicle_work', swA.error);
+          if(sfA && sfA.error) console.error('get_vehicle_fuel', sfA.error);
+          var extraW = (swA && !swA.error && swA.data) ? swA.data : [];
+          var extraF = (sfA && !sfA.error && sfA.data) ? sfA.data : [];
+          vehicleWorkData = mergeRawRows(w.data || [], extraW).map(mapWorkRow);
+          vehicleFuelData = mergeRawRows(f.data || [], extraF).map(mapFuelRow);
         } else {
           vehicleWorkData = workData.slice();
           vehicleFuelData = fuelData.slice();
@@ -1847,12 +1870,13 @@ var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
       });
       var plates = Object.keys(plateSet);
       if(plates.length > 0){
-        var sw = await dbClient.rpc('get_vehicle_work', { p_plates: plates });
-var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: plates });
-        if(sw.error) console.error(sw.error);
-        if(sf.error) console.error(sf.error);
-        var mergedW = mergeRawRows(w.data || [], (sw && sw.data) || []);
-        var mergedF = mergeRawRows(f.data || [], (sf && sf.data) || []);
+        var sw = null, sf = null;
+        try{ sw = await dbClient.rpc('get_vehicle_work', { p_plates: plates }); }catch(e1){ sw = null; }
+        try{ sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: plates }); }catch(e2){ sf = null; }
+        if(sw && sw.error) console.error('get_vehicle_work', sw.error);
+        if(sf && sf.error) console.error('get_vehicle_fuel', sf.error);
+        var mergedW = mergeRawRows(w.data || [], (sw && !sw.error && sw.data) ? sw.data : []);
+        var mergedF = mergeRawRows(f.data || [], (sf && !sf.error && sf.data) ? sf.data : []);
         vehicleWorkData = mergedW.map(mapWorkRow);
         vehicleFuelData = mergedF.map(mapFuelRow);
       } else {
@@ -2021,7 +2045,7 @@ async function addRecord(){
       }
     }
 
-    var res = await dbClient.from('work_records').insert({
+    var res = await insertRecordWithTime('work_records', {
       date: date, tank: tank, from_place: from, to_place: to, plate: plate, driver: driver,
       load_tons: loadTons, unload_tons: unloadTons, owner_phone: targetOwnerPhone
     });
@@ -2171,7 +2195,7 @@ async function addFuel(shiftType){
   btn.textContent = '提交中...';
 
   try{
-    var res = await dbClient.from('fuel_records').insert({
+    var res = await insertRecordWithTime('fuel_records', {
       date: date, liters: liters, note: note, plate: plate,
       fuel_person: person, owner_phone: getTargetOwnerPhone()
     });
@@ -2278,7 +2302,7 @@ async function addOvertime(){
   btn.disabled = true; btn.textContent = '提交中...';
 
   try{
-    var res = await dbClient.from('overtime_records').insert({
+    var res = await insertRecordWithTime('overtime_records', {
       date: date, amount: amount, bonus: bonus, owner_phone: getTargetOwnerPhone()
     });
     if(res.error){ alertModal('保存失败：' + res.error.message); return; }
@@ -2818,6 +2842,7 @@ data.forEach(function(r, index){
     '<td>' + (r.unloadTons ? Number(r.unloadTons).toFixed(2) : '-') + '</td>' +
     '<td>' + stdFuel.toFixed(1) + '</td>' +
     '<td>' + tripWage.toFixed(2) + '</td>' +
+    '<td>' + esc(formatBeijingTime(r.createdAt || r.created_at)) + '</td>' +
     '<td><button class="green" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="editRecord(' + r.id + ')">编辑</button>' +
     '<button class="red" style="padding:4px 8px;font-size:12px;margin-right:0" onclick="delRecord(' + r.id + ')">删除</button></td>';
   tbody.appendChild(tr);
