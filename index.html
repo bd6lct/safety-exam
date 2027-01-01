@@ -205,8 +205,8 @@
       <div class="row row-2">
         <div><label>装货单位</label>
           <select id="from" onchange="saveFrom(this.value)">
-            <option value="逸盛">逸盛</option>
             <option value="新材料">新材料</option>
+            <option value="逸盛">逸盛</option>
           </select>
         </div>
         <div><label>卸货单位</label>
@@ -226,7 +226,7 @@
       <button id="workSubmitBtn" onclick="addRecord()">添加工作记录</button>
       <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
-      <button class="green" onclick="exportMyData()">导出全部数据</button>
+      <button class="green" onclick="exportMyData()">导出当前数据</button>
       <p class="hint">
         每提交一次算1趟；一天2趟就提交两次，明细分开显示（按先后顺序排列）。<br>
         吨工资和34趟门槛按个人账号计算；换车不影响个人趟数累计。<br>
@@ -530,53 +530,6 @@ var SUPABASE_CDN_LIST = [
   'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
-var XLSX_CDN_LIST = [
-  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-  'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
-];
-function loadXlsxScript(cb){
-  if(window.XLSX){ cb(true); return; }
-
-  var idx = 0;
-
-  function tryNext(){
-    if(idx >= XLSX_CDN_LIST.length){
-      cb(false);
-      return;
-    }
-
-    var url = XLSX_CDN_LIST[idx++];
-    var s = document.createElement('script');
-    s.src = url;
-    s.async = true;
-
-    var done = false;
-    var timer = setTimeout(function(){
-      if(done) return;
-      done = true;
-      s.onload = s.onerror = null;
-      tryNext();
-    }, 3500);
-
-    s.onload = function(){
-      if(done) return;
-      done = true;
-      clearTimeout(timer);
-      cb(true);
-    };
-
-    s.onerror = function(){
-      if(done) return;
-      done = true;
-      clearTimeout(timer);
-      tryNext();
-    };
-
-    document.head.appendChild(s);
-  }
-
-  tryNext();
-}
 
 function loadSupabaseScript(cb){
   if(window.supabase && window.supabase.createClient){ cb(true); return; }
@@ -622,6 +575,25 @@ function ensureDbClient(){
   return !!dbClient;
 }
 
+var XLSX_CDN_LIST=[
+ 'https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+ 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+];
+function loadXlsxScript(cb){
+  if(window.XLSX){cb(true);return;}
+  var idx=0;
+  function next(){
+    if(idx>=XLSX_CDN_LIST.length){cb(false);return;}
+    var sc=document.createElement('script');sc.src=XLSX_CDN_LIST[idx++];sc.async=true;
+    var done=false,timer=setTimeout(function(){if(done)return;done=true;next();},5000);
+    sc.onload=function(){if(done)return;done=true;clearTimeout(timer);cb(!!window.XLSX);};
+    sc.onerror=function(){if(done)return;done=true;clearTimeout(timer);next();};
+    document.head.appendChild(sc);
+  }
+  next();
+}
+
 var AUTH_KEY = 'pta_auth_phone';
 var PASS_KEY = 'pta_auth_pass';
 var IS_ADMIN_KEY = 'pta_auth_is_admin';
@@ -657,6 +629,144 @@ function formatBeijingTime(t){
   }
   d.setTime(d.getTime() + 8 * 3600 * 1000);
   return d.toISOString().slice(0,16).replace('T',' ');
+}
+
+function validatePasswordStrength(password, phone, isAdminUser){
+  var p = String(password || '');
+  var acc = String(phone || '').trim();
+  if(isAdminUser){
+    if(p.length < 8) return '管理员密码至少 8 位';
+    if(!/[A-Za-z]/.test(p) || !/[0-9]/.test(p)) return '管理员密码必须同时包含数字和字母';
+  }else{
+    if(p.length < 6) return '普通密码至少 6 位';
+  }
+  if(acc && p === acc) return '密码不能等于账号';
+  if(/^(\d)\1+$/.test(p)) return '密码不能是重复数字';
+  if(/^(?:0123456789|1234567890|9876543210|0987654321)$/.test(p)) return '密码不能是连续数字';
+  var digits = p.replace(/\D/g,'');
+  if(digits.length >= 6){
+    for(var i=0;i+6<=digits.length;i++){
+      var seg = digits.slice(i,i+6);
+      if(/^0123456789$|^1234567890$|^9876543210$|^0987654321$/.test(seg)) return '密码不能包含连续数字';
+    }
+  }
+  if(/(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])/.test(p)) return '密码不能使用简单生日';
+  if(/^(?:\d{6}|\d{8})$/.test(p) && /(?:19|20)\d{2}/.test(p)) return '密码不能使用生日格式';
+  return '';
+}
+async function writeLoginLog(phone, result, note){
+  if(!ensureDbClient()) return;
+  try{
+    await dbClient.from('operation_log').insert({
+      owner_phone: String(phone || ''),
+      op_type: result || 'login',
+      op_time: new Date().toISOString(),
+      note: String(note || result || '')
+    });
+  }catch(e){ console.warn('登录日志写入失败', e); }
+}
+
+function exportSortRows(rows){
+  return (rows || []).slice().sort(function(a,b){
+    var da=String(a.date||'').slice(0,10), db=String(b.date||'').slice(0,10);
+    if(da!==db) return da<db?-1:1;
+    var ca=String(a.createdAt||a.created_at||''), cb=String(b.createdAt||b.created_at||'');
+    if(ca!==cb) return ca<cb?-1:1;
+    return (Number(a.id)||0)-(Number(b.id)||0);
+  });
+}
+function buildDetailRows(rows){
+  var periodOwnerTrips={};
+  rows.forEach(function(r){
+    var key=settlePeriod(r.date)+'||'+(r.ownerPhone||'');
+    periodOwnerTrips[key]=(periodOwnerTrips[key]||0)+Number(r.trips||1);
+  });
+  return rows.map(function(r,i){
+    var stdFuel=getStdFuel(r.tank,r.from,r.to)*Number(r.trips||1);
+    var key=settlePeriod(r.date)+'||'+(r.ownerPhone||'');
+    var monthTrips=periodOwnerTrips[key]||0;
+    var price=getPrice(r.tank,r.to,monthTrips);
+    var tons=Number(r.loadTons||0);
+    var sub=getSubsidy(r.from,r.to);
+    return {
+      '序号':i+1,'所属账号':r.ownerPhone||'','日期':r.date||'','月结周期':settlePeriod(r.date),
+      '罐体':r.tank||'','装货单位':r.from||'','卸货单位':r.to||'','车牌号':r.plate||'',
+      '驾驶员':r.driver||'','装货重量(吨)':tons,'卸货重量(吨)':Number(r.unloadTons||0),
+      '趟数':Number(r.trips||1),'本趟标准油耗(L)':Number(stdFuel.toFixed(2)),
+      '计价单价(元/吨)':Number(price.toFixed(2)),'路面补贴(元)':Number(sub.toFixed(2)),
+      '本趟工资(元)':Number((tons*price+sub).toFixed(2)),
+      '创建时间':formatBeijingTime(r.createdAt||r.created_at),
+      '更新时间':formatBeijingTime(r.updatedAt||r.updated_at)
+    };
+  });
+}
+function sheetFromRows(rows, cols){
+  var data=(rows||[]).map(function(row){
+    var item={};
+    cols.forEach(function(c){
+      var v=row[c.key];
+      if(typeof c.transform==='function') v=c.transform(v,row);
+      item[c.title]=(v===null||v===undefined)?'':v;
+    });
+    return item;
+  });
+  return XLSX.utils.json_to_sheet(data,{header:cols.map(function(c){return c.title;})});
+}
+function downloadWorkbook(wb,name){
+  var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  var blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  var url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+async function exportMyData(){
+  if(!ensureDbClient()){showToast('组件加载中，请稍候再试');return;}
+  if(typeof XLSX==='undefined'){alertModal('导出组件未加载完成，请检查网络后重试');return;}
+  var btn=document.querySelector('button[onclick="exportMyData()"]');
+  var old=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='正在导出...';}
+  try{
+    var viewAll=isAdmin&&adminViewMode==='all';
+    var target=viewAll&&adminUserFilter&&adminUserFilter!=='all'?adminUserFilter:currentPhone;
+    var wq=dbClient.from('work_records').select('*,created_at,updated_at').order('date',{ascending:true}).order('id',{ascending:true});
+    var fq=dbClient.from('fuel_records').select('*,created_at,updated_at').order('date',{ascending:true}).order('id',{ascending:true});
+    var oq=dbClient.from('overtime_records').select('*,created_at,updated_at').order('date',{ascending:true}).order('id',{ascending:true});
+    if(!viewAll||(viewAll&&adminUserFilter&&adminUserFilter!=='all')){
+      wq=wq.eq('owner_phone',target);fq=fq.eq('owner_phone',target);oq=oq.eq('owner_phone',target);
+    }
+    var res=await Promise.all([wq,fq,oq]);
+    if(res[0].error)throw new Error('出车记录读取失败：'+res[0].error.message);
+    if(res[1].error)throw new Error('加油记录读取失败：'+res[1].error.message);
+    if(res[2].error)throw new Error('加班工资读取失败：'+res[2].error.message);
+    var work=exportSortRows((res[0].data||[]).map(mapWorkRow));
+    var fuel=exportSortRows((res[1].data||[]).map(mapFuelRow));
+    var ot=exportSortRows((res[2].data||[]).map(function(x){return {id:x.id,date:x.date,amount:Number(x.amount||0),bonus:Number(x.bonus||0),ownerPhone:x.owner_phone||'',createdAt:x.created_at||'',updatedAt:x.updated_at||''};}));
+    var detail=buildDetailRows(work);
+    var wcols=[
+      {key:'id',title:'记录ID'},{key:'ownerPhone',title:'所属账号'},{key:'date',title:'日期'},{key:'tank',title:'罐体'},
+      {key:'from',title:'装货单位'},{key:'to',title:'卸货单位'},{key:'plate',title:'车牌号'},{key:'driver',title:'驾驶员'},
+      {key:'loadTons',title:'装货重量(吨)'},{key:'unloadTons',title:'卸货重量(吨)'},{key:'trips',title:'趟数'},
+      {key:'createdAt',title:'创建时间',transform:formatBeijingTime},{key:'updatedAt',title:'更新时间',transform:formatBeijingTime}
+    ];
+    var fcols=[
+      {key:'id',title:'记录ID'},{key:'ownerPhone',title:'所属账号'},{key:'date',title:'加油日期'},{key:'plate',title:'车牌号'},
+      {key:'person',title:'加油人'},{key:'liters',title:'加油升数(L)'},{key:'note',title:'备注'},
+      {key:'createdAt',title:'创建时间',transform:formatBeijingTime},{key:'updatedAt',title:'更新时间',transform:formatBeijingTime}
+    ];
+    var ocols=[
+      {key:'id',title:'记录ID'},{key:'ownerPhone',title:'所属账号'},{key:'date',title:'日期'},{key:'amount',title:'加班费(元)'},
+      {key:'bonus',title:'超趟奖(元)'},{key:'createdAt',title:'创建时间',transform:formatBeijingTime},{key:'updatedAt',title:'更新时间',transform:formatBeijingTime}
+    ];
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,sheetFromRows(work,wcols),'出车记录');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(detail),'工作明细');
+    XLSX.utils.book_append_sheet(wb,sheetFromRows(fuel,fcols),'加油记录');
+    XLSX.utils.book_append_sheet(wb,sheetFromRows(ot,ocols),'加班工资');
+    var scope=(viewAll&&adminUserFilter==='all')?'全部账号':(target||'当前账号');
+    downloadWorkbook(wb,'出车数据_'+scope+'_'+todayStr()+'.xlsx');
+    showToast('导出成功');
+  }catch(e){console.error(e);alertModal(e&&e.message?e.message:'导出失败，请稍后重试');}
+  finally{if(btn){btn.disabled=false;btn.textContent=old;}}
 }
 
 var toastTimer = null;
@@ -1192,7 +1302,7 @@ async function loadOtherUserPrefs(phone){
       pTo = d.last_to || '高新';
     }
     if(!pPlate || !pDriver){
-      var w = await dbClient.from('work_records').select('*').eq('owner_phone', phone).order('date',{ascending:false}).order('id',{ascending:false}).limit(1);
+      var w = await dbClient.from('work_records').select('*,created_at,updated_at').eq('owner_phone', phone).order('date',{ascending:false}).order('id',{ascending:false}).limit(1);
       if(w.data && w.data[0]){
         var r = w.data[0];
         if(!pPlate) pPlate = r.plate || '';
@@ -1294,13 +1404,19 @@ var authRes = await dbClient.auth.signInWithPassword({
   password: pass
 });
 if(authRes.error || !authRes.data || !authRes.data.session){
-  showToast('密码错误或纯数字账号（如手机号）不存在');
+  var failMsg = (authRes.error && authRes.error.message) || '密码错误或账号不存在';
+  var locked = /locked|too many|rate limit|尝试次数|锁定/i.test(failMsg);
+  await writeLoginLog(phone, locked ? 'login_locked' : 'login_failed', failMsg);
+  showToast(locked ? '登录失败次数过多，已临时锁定，请稍后再试' : '密码错误或纯数字账号（如手机号）不存在');
   document.getElementById('loginPassword').value = '';
   return;
 }
     var res = await dbClient.rpc('login_user', { p_phone: phone, p_password: pass });
     if(res.error){
-      showToast('密码错误或纯数字账号（如手机号）不存在');
+      var rpcMsg = res.error.message || '密码错误或账号不存在';
+      var rpcLocked = /locked|too many|rate limit|尝试次数|锁定/i.test(rpcMsg);
+      await writeLoginLog(phone, rpcLocked ? 'login_locked' : 'login_failed', rpcMsg);
+      showToast(rpcLocked ? '登录失败次数过多，已临时锁定，请稍后再试' : '密码错误或纯数字账号（如手机号）不存在');
       document.getElementById('loginPassword').value = '';
       return;
     }
@@ -1329,6 +1445,7 @@ if(authRes.error || !authRes.data || !authRes.data.session){
     updateTopGreeting();
 
     loginSucceeded = true;
+    await writeLoginLog(currentPhone, 'login_success', '登录成功');
     btn.textContent = '登录成功';
     showAutoPopup(getGreetingText(), 1500);
     setTimeout(function(){
@@ -1358,6 +1475,8 @@ async function doRegister(){
   var pass = document.getElementById('regPassword').value.trim();
   if(!phone || !pass){ showToast('请填写纯数字账号（如手机号）和密码'); return; }
   if(!/^[0-9]+$/.test(phone)){ showToast('账号请输入纯数字账号（如手机号），不能有字母/中文/符号'); return; }
+  var pwdErr = validatePasswordStrength(pass, phone, false);
+  if(pwdErr){ showToast(pwdErr); return; }
 
   registering = true;
   var btn = document.getElementById('regSubmitBtn');
@@ -1406,6 +1525,8 @@ async function showChangePass(){
   var newPass = await promptModal('请输入新密码：', 'password');
   if(newPass === null) return;
   if(!oldPass || !newPass){ showToast('旧密码和新密码都要填'); return; }
+  var pwdErr = validatePasswordStrength(newPass, currentPhone, !!isAdmin);
+  if(pwdErr){ showToast(pwdErr); return; }
 
   var res = await dbClient.rpc('change_password', { p_phone: currentPhone, p_old: oldPass, p_new: newPass });
   if(res.error){ alertModal('修改失败：' + res.error.message); return; }
@@ -1419,6 +1540,7 @@ async function showChangePass(){
   if(localStorage.getItem(REMEMBER_KEY) !== '0'){
     localStorage.setItem(PASS_KEY, encodePwd(newPass));
   }
+  await writeLoginLog(currentPhone, 'password_changed', '用户修改密码成功');
   showToast('密码修改成功');
 }
 
@@ -1433,6 +1555,8 @@ async function showAdminResetPassword(){
   var newPass = await promptModal('请输入账号 ' + targetPhone + ' 的新密码：', 'password');
   if(newPass === null) return;
   if(!adminPass || !newPass){ showToast('管理员密码和新密码都要填'); return; }
+  var pwdErr = validatePasswordStrength(newPass, targetPhone, false);
+  if(pwdErr){ showToast(pwdErr); return; }
 
   var res = await dbClient.rpc('admin_reset_password', {
     p_admin_phone: currentPhone,
@@ -1615,13 +1739,14 @@ function mapWorkRow(x){
     id: x.id, date: x.date, tank: x.tank, from: x.from_place, to: x.to_place,
     plate: x.plate || '', driver: x.driver || '', trips: 1,
     loadTons: Number(x.load_tons || 0), unloadTons: Number(x.unload_tons || 0),
-    ownerPhone: x.owner_phone || ''
+    ownerPhone: x.owner_phone || '', createdAt: x.created_at || '', updatedAt: x.updated_at || ''
   };
 }
 function mapFuelRow(x){
   return {
     id: x.id, date: x.date, liters: Number(x.liters || 0), note: x.note || '',
-    plate: x.plate || '', person: x.fuel_person || '', ownerPhone: x.owner_phone || ''
+    plate: x.plate || '', person: x.fuel_person || '', ownerPhone: x.owner_phone || '',
+    createdAt: x.created_at || '', updatedAt: x.updated_at || ''
   };
 }
 function mergeRawRows(a, b){
@@ -1660,9 +1785,9 @@ async function loadAll(){
       };
     });
 
-    var wq = dbClient.from('work_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
-    var fq = dbClient.from('fuel_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
-    var oq = dbClient.from('overtime_records').select('*').order('date', {ascending:true}).order('id', {ascending:true});
+    var wq = dbClient.from('work_records').select('*,created_at,updated_at').order('date', {ascending:true}).order('id', {ascending:true});
+    var fq = dbClient.from('fuel_records').select('*,created_at,updated_at').order('date', {ascending:true}).order('id', {ascending:true});
+    var oq = dbClient.from('overtime_records').select('*,created_at,updated_at').order('date', {ascending:true}).order('id', {ascending:true});
 
     if(!viewAll){
       wq = wq.eq('owner_phone', currentPhone);
@@ -1679,7 +1804,7 @@ async function loadAll(){
     workData = (w.data || []).map(mapWorkRow);
     fuelData = (f.data || []).map(mapFuelRow);
     overtimeData = (o.data || []).map(function(x){
-      return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '' };
+      return { id: x.id, date: x.date, amount: Number(x.amount || 0), bonus: Number(x.bonus || 0), ownerPhone: x.owner_phone || '', createdAt: x.created_at || '', updatedAt: x.updated_at || '' };
     });
 
     if(viewAll){
@@ -1697,9 +1822,8 @@ async function loadAll(){
         if(platesA.length > 0){
           var sw = await dbClient.rpc('get_vehicle_work', { p_plates: platesA });
 var sf = await dbClient.rpc('get_vehicle_fuel', { p_plates: platesA });
-          vehicleWorkData = mergeRawRows(w.data || [], (sw && sw.data) || []).map(mapWorkRow);
-vehicleFuelData = mergeRawRows(f.data || [], (sf && sf.data) || []).map(mapFuelRow);
-
+          vehicleWorkData = mergeRawRows(w.data || [], (swA && swA.data) || []).map(mapWorkRow);
+          vehicleFuelData = mergeRawRows(f.data || [], (sfA && sfA.data) || []).map(mapFuelRow);
         } else {
           vehicleWorkData = workData.slice();
           vehicleFuelData = fuelData.slice();
@@ -2403,238 +2527,50 @@ async function rejectOilRule(id){
   await loadAll();
 }
 
-
-  async function exportMyData(){
-   if(!ensureDbClient()){
-    showToast('组件加载中，请稍候再试');
-    return;
-  }
-
-  const xlsxReady = await new Promise(resolve => loadXlsxScript(resolve));
-
-  if(!xlsxReady || !window.XLSX){
-    alertModal('Excel 组件加载失败，请检查网络后重试');
-    return;
-  }
-
-
-  const viewAll = isAdmin && adminViewMode === 'all';
-  let targetOwner = currentPhone;
-
+async function clearAll(){
+  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
+  var viewAll = isAdmin && adminViewMode === 'all';
+  var targetOwner = currentPhone;
   if(viewAll && adminUserFilter !== 'all'){
     targetOwner = adminUserFilter;
   }
 
-  const ownerFilter = targetOwner ? String(targetOwner).trim() : '';
+  if(viewAll && adminUserFilter === 'all'){
+    if(!confirm('警告：当前是管理员“全部人员”视图，将清空所有用户的工作、加油、加班和合油规则记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
+    var input = prompt('第2次确认：请输入“清空全部”四个字：');
+    if(input === null) return;
+    if(input.trim() !== '清空全部'){ showToast('输入不正确，已取消清空'); return; }
+    if(!confirm('第3次确认：最后确认，真的要清空所有用户的云端数据吗？')) return;
 
-  if(!ownerFilter){
-    showToast('未获取到当前账号，无法导出');
-    return;
+    var r1 = await dbClient.from('work_records').delete().neq('id', 0);
+    if(r1.error){ alertModal('清空失败：' + r1.error.message); return; }
+    var r2 = await dbClient.from('fuel_records').delete().neq('id', 0);
+    if(r2.error){ alertModal('清空失败：' + r2.error.message); return; }
+    var r3 = await dbClient.from('overtime_records').delete().neq('id', 0);
+    if(r3.error){ alertModal('清空失败：' + r3.error.message); return; }
+    var r4 = await dbClient.from('oil_group_rules').delete().neq('id', 0);
+    if(r4.error){ alertModal('清空失败：' + r4.error.message); return; }
+  }else{
+    if(!confirm('警告：将清空账号 ' + targetOwner + ' 的全部工作、加油、加班和合油规则记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
+    var input2 = prompt('第2次确认：请输入“清空”两个字：');
+    if(input2 === null) return;
+    if(input2.trim() !== '清空'){ showToast('输入不正确，已取消清空'); return; }
+    if(!confirm('第3次确认：最后确认，真的要清空吗？清空后无法恢复！')) return;
+
+    var r1 = await dbClient.from('work_records').delete().eq('owner_phone', targetOwner);
+    if(r1.error){ alertModal('清空失败：' + r1.error.message); return; }
+    var r2 = await dbClient.from('fuel_records').delete().eq('owner_phone', targetOwner);
+    if(r2.error){ alertModal('清空失败：' + r2.error.message); return; }
+    var r3 = await dbClient.from('overtime_records').delete().eq('owner_phone', targetOwner);
+    if(r3.error){ alertModal('清空失败：' + r3.error.message); return; }
+    var r4a = await dbClient.from('oil_group_rules').delete().eq('owner_phone', targetOwner);
+    if(r4a.error){ alertModal('清空失败：' + r4a.error.message); return; }
+    var r4b = await dbClient.from('oil_group_rules').delete().eq('partner_phone', targetOwner);
+    if(r4b.error){ alertModal('清空失败：' + r4b.error.message); return; }
   }
-
-  const safeText = v => v === null || v === undefined ? '' : String(v);
-
-  const exportTable = async (tableName, columns, extraFilter) => {
-    let query = dbClient.from(tableName).select('*');
-
-    if(viewAll && adminUserFilter === 'all'){
-      // 管理员导出全部用户时，不按账号过滤
-    }else{
-      query = query.eq('owner_phone', ownerFilter);
-    }
-
-    if(extraFilter){
-      query = extraFilter(query);
-    }
-
-    const { data, error } = await query;
-
-    if(error){
-      throw new Error(tableName + ' 导出失败：' + error.message);
-    }
-
-    return (data || []).map(row => {
-      const item = {};
-      columns.forEach(col => {
-        var val = row[col.key];
-if(typeof col.transform === 'function'){
-  val = col.transform(val);
+  showToast('已清空成功');
+  await loadAll();
 }
-item[col.title] = safeText(val);
-
-      });
-      return item;
-    });
-  };
-
-  try{
-    showToast('正在导出数据，请稍候...');
-
-    const workRows = await exportTable('work_records', [
-      { key: 'date', title: '日期' },
-      { key: 'tank', title: '罐体' },
-      { key: 'from_place', title: '装货地' },
-      { key: 'to_place', title: '卸货地' },
-      { key: 'plate', title: '车牌号' },
-      { key: 'driver', title: '驾驶员' },
-      { key: 'load_tons', title: '装货吨数' },
-      { key: 'unload_tons', title: '卸货吨数' },
-      { key: 'owner_phone', title: '归属账号' },
-      { key: 'created_at', title: '创建时间', transform: toBeijingTime }
-
-    ], q => q.eq('is_deleted', false));
-workRows.sort(function(a, b){
-  var da = String(a.date || '').slice(0, 10);
-  var db = String(b.date || '').slice(0, 10);
-  if(da < db) return -1;
-  if(da > db) return 1;
-  return Number(a.created_at || 0) - Number(b.created_at || 0);
-});
-function toBeijingTime(v){
-  if(!v) return '';
-  var d = new Date(v);
-  if(isNaN(d.getTime())) return String(v);
-  var p = function(n){ return String(n).padStart(2, '0'); };
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
-    ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-}
-
-    const detailRows = (function(){
-  var calcType = 'load';
-  var periodOwnerTrips = {};
-
-  workRows.forEach(function(r){
-    var key = settlePeriod(r.date) + '||' + (r.owner_phone || '');
-    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
-  });
-
-  return workRows.map(function(r, index){
-    var stdFuel = getStdFuel(r.tank, r.from_place, r.to_place) * Number(r.trips || 1);
-    var poKey = settlePeriod(r.date) + '||' + (r.owner_phone || '');
-    var monthTrips = periodOwnerTrips[poKey] || 0;
-    var price = getPrice(r.tank, r.to_place, monthTrips);
-    var tons = calcType === 'load'
-      ? Number(r.load_tons || 0)
-      : Number(r.unload_tons || 0);
-    var sub = getSubsidy(r.from_place, r.to_place);
-    var tripWage = tons * price + sub;
-
-    return {
-      '序号': index + 1,
-      '所属账号': r.owner_phone || '-',
-      '日期': r.date || '',
-      '罐体': r.tank || '39',
-      '装货单位': r.from_place || '',
-      '卸货单位': r.to_place || '',
-      '车牌号': r.plate || '-',
-      '驾驶员': r.driver || '',
-      '装货重量(吨)': r.load_tons ?? '',
-      '卸货重量(吨)': r.unload_tons ?? '',
-      '本趟标准油耗(L)': Number(stdFuel.toFixed(1)),
-      '本趟工资(元)': Number(tripWage.toFixed(2))
-    };
-  });
-})();
-
-    const fuelRows = await exportTable('fuel_records', [
-      { key: 'date', title: '日期' },
-      { key: 'liters', title: '加油升数' },
-      { key: 'note', title: '备注' },
-      { key: 'owner_phone', title: '归属账号' },
-      { key: 'created_at', title: '创建时间' }
-    ]);
-
-    const overtimeRows = await exportTable('overtime_records', [
-      { key: 'date', title: '日期' },
-      { key: 'amount', title: '金额' },
-      { key: 'bonus', title: '奖金' },
-      { key: 'plate', title: '车牌号' },
-      { key: 'fuel_person', title: '加油人员' },
-      { key: 'owner_phone', title: '归属账号' },
-      { key: 'created_at', title: '创建时间' }
-    ], q => q.eq('is_deleted', false));
-
-   const recordsRows = [];
-
-    const detailRows = (function(){
-  var calcType = 'load';
-  var periodOwnerTrips = {};
-
-  workRows.forEach(function(r){
-    var key = settlePeriod(r.date) + '||' + (r.owner_phone || '');
-    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
-  });
-
-  return workRows.map(function(r, index){
-    var stdFuel = getStdFuel(r.tank, r.from_place, r.to_place) * Number(r.trips || 1);
-    var poKey = settlePeriod(r.date) + '||' + (r.owner_phone || '');
-    var monthTrips = periodOwnerTrips[poKey] || 0;
-    var price = getPrice(r.tank, r.to_place, monthTrips);
-    var tons = calcType === 'load'
-      ? Number(r.load_tons || 0)
-      : Number(r.unload_tons || 0);
-    var sub = getSubsidy(r.from_place, r.to_place);
-    var tripWage = tons * price + sub;
-
-    return {
-      '序号': index + 1,
-      '所属账号': r.owner_phone || '-',
-      '日期': r.date || '',
-      '罐体': r.tank || '39',
-      '装货单位': r.from_place || '',
-      '卸货单位': r.to_place || '',
-      '车牌号': r.plate || '-',
-      '驾驶员': r.driver || '',
-      '装货重量(吨)': r.load_tons ?? '',
-      '卸货重量(吨)': r.unload_tons ?? '',
-      '本趟标准油耗(L)': Number(stdFuel.toFixed(1)),
-      '本趟工资(元)': Number(tripWage.toFixed(2))
-    };
-  });
-})();
-
-    const workbook = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      XLSX.utils.json_to_sheet(workRows),
-      '出车记录'
-    );
-XLSX.utils.book_append_sheet(
-  workbook,
-  XLSX.utils.json_to_sheet(detailRows),
-  '工作明细'
-);
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      XLSX.utils.json_to_sheet(fuelRows),
-      '加油记录'
-    );
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      XLSX.utils.json_to_sheet(overtimeRows),
-      '加班工资'
-    );
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      XLSX.utils.json_to_sheet(recordsRows),
-      '旧出车记录'
-    );
-
-    const fileName = '出车数据_' + ownerFilter + '_' +
-      new Date().toISOString().slice(0, 10) + '.xlsx';
-
-    XLSX.writeFile(workbook, fileName);
-    showToast('导出完成');
-  }catch(err){
-    alertModal('导出失败：' + err.message);
-  }
-}
-
-
 // === 第 2 段结束 ===
 async function saveOilPrice(v){
   var n = parseFloat(v) || 0;
@@ -2692,6 +2628,9 @@ function getStdFuel(tank, from, to){
 function cmpDateId(a, b){
   var d = String(a.date || '').localeCompare(String(b.date || ''));
   if(d !== 0) return d;
+  var ca = String(a.createdAt || a.created_at || '');
+  var cb = String(b.createdAt || b.created_at || '');
+  if(ca && cb && ca !== cb) return ca.localeCompare(cb);
   return (Number(a.id) || 0) - (Number(b.id) || 0);
 }
 
@@ -3425,6 +3364,7 @@ if(ruleDriverEl){
   ruleDriverEl.placeholder = dv0 ? ('如 ' + dv0 + '，可留空') : '如工作首页填写的驾驶员，可留空';
 }
 
+loadXlsxScript(function(){});
 loadSupabaseScript(function(ok){
   if(ok){
     dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
