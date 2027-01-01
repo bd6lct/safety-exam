@@ -2477,6 +2477,50 @@ async function rejectOilRule(id){
       { key: 'owner_phone', title: '归属账号' },
       { key: 'created_at', title: '创建时间' }
     ], q => q.eq('is_deleted', false));
+workRows.sort(function(a, b){
+  var da = String(a.date || '').slice(0, 10);
+  var db = String(b.date || '').slice(0, 10);
+  if(da < db) return -1;
+  if(da > db) return 1;
+  return Number(a.created_at || 0) - Number(b.created_at || 0);
+});
+
+    const detailRows = (function(){
+  var calcType = 'load';
+  var periodOwnerTrips = {};
+
+  workRows.forEach(function(r){
+    var key = settlePeriod(r.date) + '||' + (r.owner_phone || '');
+    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
+  });
+
+  return workRows.map(function(r, index){
+    var stdFuel = getStdFuel(r.tank, r.from_place, r.to_place) * Number(r.trips || 1);
+    var poKey = settlePeriod(r.date) + '||' + (r.owner_phone || '');
+    var monthTrips = periodOwnerTrips[poKey] || 0;
+    var price = getPrice(r.tank, r.to_place, monthTrips);
+    var tons = calcType === 'load'
+      ? Number(r.load_tons || 0)
+      : Number(r.unload_tons || 0);
+    var sub = getSubsidy(r.from_place, r.to_place);
+    var tripWage = tons * price + sub;
+
+    return {
+      '序号': index + 1,
+      '所属账号': r.owner_phone || '-',
+      '日期': r.date || '',
+      '罐体': r.tank || '39',
+      '装货单位': r.from_place || '',
+      '卸货单位': r.to_place || '',
+      '车牌号': r.plate || '-',
+      '驾驶员': r.driver || '',
+      '装货重量(吨)': r.load_tons ?? '',
+      '卸货重量(吨)': r.unload_tons ?? '',
+      '本趟标准油耗(L)': Number(stdFuel.toFixed(1)),
+      '本趟工资(元)': Number(tripWage.toFixed(2))
+    };
+  });
+})();
 
     const fuelRows = await exportTable('fuel_records', [
       { key: 'date', title: '日期' },
@@ -2498,6 +2542,43 @@ async function rejectOilRule(id){
 
    const recordsRows = [];
 
+    const detailRows = (function(){
+  var calcType = 'load';
+  var periodOwnerTrips = {};
+
+  workRows.forEach(function(r){
+    var key = settlePeriod(r.date) + '||' + (r.owner_phone || '');
+    periodOwnerTrips[key] = (periodOwnerTrips[key] || 0) + Number(r.trips || 1);
+  });
+
+  return workRows.map(function(r, index){
+    var stdFuel = getStdFuel(r.tank, r.from_place, r.to_place) * Number(r.trips || 1);
+    var poKey = settlePeriod(r.date) + '||' + (r.owner_phone || '');
+    var monthTrips = periodOwnerTrips[poKey] || 0;
+    var price = getPrice(r.tank, r.to_place, monthTrips);
+    var tons = calcType === 'load'
+      ? Number(r.load_tons || 0)
+      : Number(r.unload_tons || 0);
+    var sub = getSubsidy(r.from_place, r.to_place);
+    var tripWage = tons * price + sub;
+
+    return {
+      '序号': index + 1,
+      '所属账号': r.owner_phone || '-',
+      '日期': r.date || '',
+      '罐体': r.tank || '39',
+      '装货单位': r.from_place || '',
+      '卸货单位': r.to_place || '',
+      '车牌号': r.plate || '-',
+      '驾驶员': r.driver || '',
+      '装货重量(吨)': r.load_tons ?? '',
+      '卸货重量(吨)': r.unload_tons ?? '',
+      '本趟标准油耗(L)': Number(stdFuel.toFixed(1)),
+      '本趟工资(元)': Number(tripWage.toFixed(2))
+    };
+  });
+})();
+
     const workbook = XLSX.utils.book_new();
 
     XLSX.utils.book_append_sheet(
@@ -2505,6 +2586,11 @@ async function rejectOilRule(id){
       XLSX.utils.json_to_sheet(workRows),
       '出车记录'
     );
+XLSX.utils.book_append_sheet(
+  workbook,
+  XLSX.utils.json_to_sheet(detailRows),
+  '工作明细'
+);
 
     XLSX.utils.book_append_sheet(
       workbook,
