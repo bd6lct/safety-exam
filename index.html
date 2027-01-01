@@ -226,7 +226,7 @@
       <button id="workSubmitBtn" onclick="addRecord()">添加工作记录</button>
       <button class="hidden green" id="workSaveBtn" onclick="saveWorkEdit()">保存修改</button>
       <button class="gray hidden" id="workCancelBtn" onclick="cancelWorkEdit()">取消修改</button>
-      <button class="red" onclick="clearAll()">清空全部数据（慎点）</button>
+      <button class="green" onclick="exportMyData()">导出全部数据</button>
       <p class="hint">
         每提交一次算1趟；一天2趟就提交两次，明细分开显示（按先后顺序排列）。<br>
         吨工资和34趟门槛按个人账号计算；换车不影响个人趟数累计。<br>
@@ -530,6 +530,53 @@ var SUPABASE_CDN_LIST = [
   'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
+var XLSX_CDN_LIST = [
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+];
+function loadXlsxScript(cb){
+  if(window.XLSX){ cb(true); return; }
+
+  var idx = 0;
+
+  function tryNext(){
+    if(idx >= XLSX_CDN_LIST.length){
+      cb(false);
+      return;
+    }
+
+    var url = XLSX_CDN_LIST[idx++];
+    var s = document.createElement('script');
+    s.src = url;
+    s.async = true;
+
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      done = true;
+      s.onload = s.onerror = null;
+      tryNext();
+    }, 3500);
+
+    s.onload = function(){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      cb(true);
+    };
+
+    s.onerror = function(){
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      tryNext();
+    };
+
+    document.head.appendChild(s);
+  }
+
+  tryNext();
+}
 
 function loadSupabaseScript(cb){
   if(window.supabase && window.supabase.createClient){ cb(true); return; }
@@ -2356,50 +2403,146 @@ async function rejectOilRule(id){
   await loadAll();
 }
 
-async function clearAll(){
-  if(!ensureDbClient()){ showToast('组件加载中，请稍候再试'); return; }
-  var viewAll = isAdmin && adminViewMode === 'all';
-  var targetOwner = currentPhone;
+
+  async function exportMyData(){
+   if(!ensureDbClient()){
+    showToast('组件加载中，请稍候再试');
+    return;
+  }
+
+  const xlsxReady = await new Promise(resolve => loadXlsxScript(resolve));
+
+  if(!xlsxReady || !window.XLSX){
+    alertModal('Excel 组件加载失败，请检查网络后重试');
+    return;
+  }
+
+
+  const viewAll = isAdmin && adminViewMode === 'all';
+  let targetOwner = currentPhone;
+
   if(viewAll && adminUserFilter !== 'all'){
     targetOwner = adminUserFilter;
   }
 
-  if(viewAll && adminUserFilter === 'all'){
-    if(!confirm('警告：当前是管理员“全部人员”视图，将清空所有用户的工作、加油、加班和合油规则记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
-    var input = prompt('第2次确认：请输入“清空全部”四个字：');
-    if(input === null) return;
-    if(input.trim() !== '清空全部'){ showToast('输入不正确，已取消清空'); return; }
-    if(!confirm('第3次确认：最后确认，真的要清空所有用户的云端数据吗？')) return;
+  const ownerFilter = targetOwner ? String(targetOwner).trim() : '';
 
-    var r1 = await dbClient.from('work_records').delete().neq('id', 0);
-    if(r1.error){ alertModal('清空失败：' + r1.error.message); return; }
-    var r2 = await dbClient.from('fuel_records').delete().neq('id', 0);
-    if(r2.error){ alertModal('清空失败：' + r2.error.message); return; }
-    var r3 = await dbClient.from('overtime_records').delete().neq('id', 0);
-    if(r3.error){ alertModal('清空失败：' + r3.error.message); return; }
-    var r4 = await dbClient.from('oil_group_rules').delete().neq('id', 0);
-    if(r4.error){ alertModal('清空失败：' + r4.error.message); return; }
-  }else{
-    if(!confirm('警告：将清空账号 ' + targetOwner + ' 的全部工作、加油、加班和合油规则记录，且无法恢复！\n第1次确认，确定继续吗？')) return;
-    var input2 = prompt('第2次确认：请输入“清空”两个字：');
-    if(input2 === null) return;
-    if(input2.trim() !== '清空'){ showToast('输入不正确，已取消清空'); return; }
-    if(!confirm('第3次确认：最后确认，真的要清空吗？清空后无法恢复！')) return;
-
-    var r1 = await dbClient.from('work_records').delete().eq('owner_phone', targetOwner);
-    if(r1.error){ alertModal('清空失败：' + r1.error.message); return; }
-    var r2 = await dbClient.from('fuel_records').delete().eq('owner_phone', targetOwner);
-    if(r2.error){ alertModal('清空失败：' + r2.error.message); return; }
-    var r3 = await dbClient.from('overtime_records').delete().eq('owner_phone', targetOwner);
-    if(r3.error){ alertModal('清空失败：' + r3.error.message); return; }
-    var r4a = await dbClient.from('oil_group_rules').delete().eq('owner_phone', targetOwner);
-    if(r4a.error){ alertModal('清空失败：' + r4a.error.message); return; }
-    var r4b = await dbClient.from('oil_group_rules').delete().eq('partner_phone', targetOwner);
-    if(r4b.error){ alertModal('清空失败：' + r4b.error.message); return; }
+  if(!ownerFilter){
+    showToast('未获取到当前账号，无法导出');
+    return;
   }
-  showToast('已清空成功');
-  await loadAll();
+
+  const safeText = v => v === null || v === undefined ? '' : String(v);
+
+  const exportTable = async (tableName, columns, extraFilter) => {
+    let query = dbClient.from(tableName).select('*');
+
+    if(viewAll && adminUserFilter === 'all'){
+      // 管理员导出全部用户时，不按账号过滤
+    }else{
+      query = query.eq('owner_phone', ownerFilter);
+    }
+
+    if(extraFilter){
+      query = extraFilter(query);
+    }
+
+    const { data, error } = await query;
+
+    if(error){
+      throw new Error(tableName + ' 导出失败：' + error.message);
+    }
+
+    return (data || []).map(row => {
+      const item = {};
+      columns.forEach(col => {
+        item[col.title] = safeText(row[col.key]);
+      });
+      return item;
+    });
+  };
+
+  try{
+    showToast('正在导出数据，请稍候...');
+
+    const workRows = await exportTable('work_records', [
+      { key: 'date', title: '日期' },
+      { key: 'tank', title: '罐体' },
+      { key: 'from_place', title: '装货地' },
+      { key: 'to_place', title: '卸货地' },
+      { key: 'plate', title: '车牌号' },
+      { key: 'driver', title: '驾驶员' },
+      { key: 'load_tons', title: '装货吨数' },
+      { key: 'unload_tons', title: '卸货吨数' },
+      { key: 'owner_phone', title: '归属账号' },
+      { key: 'created_at', title: '创建时间' }
+    ], q => q.eq('is_deleted', false));
+
+    const fuelRows = await exportTable('fuel_records', [
+      { key: 'date', title: '日期' },
+      { key: 'liters', title: '加油升数' },
+      { key: 'note', title: '备注' },
+      { key: 'owner_phone', title: '归属账号' },
+      { key: 'created_at', title: '创建时间' }
+    ]);
+
+    const overtimeRows = await exportTable('overtime_records', [
+      { key: 'date', title: '日期' },
+      { key: 'amount', title: '金额' },
+      { key: 'bonus', title: '奖金' },
+      { key: 'plate', title: '车牌号' },
+      { key: 'fuel_person', title: '加油人员' },
+      { key: 'owner_phone', title: '归属账号' },
+      { key: 'created_at', title: '创建时间' }
+    ], q => q.eq('is_deleted', false));
+
+    const recordsRows = await exportTable('records', [
+      { key: 'driver_name', title: '驾驶员' },
+      { key: 'car_no', title: '车牌号' },
+      { key: 'load_place', title: '装货地' },
+      { key: 'unload_place', title: '卸货地' },
+      { key: 'load_ton', title: '装货吨数' },
+      { key: 'unload_ton', title: '卸货吨数' },
+      { key: 'created_at', title: '创建时间' }
+    ]);
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(workRows),
+      '出车记录'
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(fuelRows),
+      '加油记录'
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(overtimeRows),
+      '加班工资'
+    );
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet(recordsRows),
+      '旧出车记录'
+    );
+
+    const fileName = '出车数据_' + ownerFilter + '_' +
+      new Date().toISOString().slice(0, 10) + '.xlsx';
+
+    XLSX.writeFile(workbook, fileName);
+    showToast('导出完成');
+  }catch(err){
+    alertModal('导出失败：' + err.message);
+  }
 }
+
+
 // === 第 2 段结束 ===
 async function saveOilPrice(v){
   var n = parseFloat(v) || 0;
